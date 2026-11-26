@@ -126,12 +126,19 @@
     p = p.replace(/(admin|mall-admin|mall)\/$/, '');
     return p;
   }
-  function logout(reason) {
-    var s = getSession();
-    if (s) S.log('Administrator logged out', s.role, s.mallId, s.name + ' signed out.');
-    clearSession();
-    var base = siteRoot();
-    location.href = base + (s && s.role === 'MALL_ADMIN' ? 'mall-admin/login.html' : 'admin/login.html') + (reason ? ('?reason=' + reason) : '');
+  function logout() {
+    confirmDialog({
+      title: 'Log out?',
+      message: 'Do you really want to log out?',
+      cancelText: 'Stay signed in',
+      okText: 'Yes, log out'
+    }).then(function (confirmed) {
+      if (!confirmed) return;
+      var s = getSession();
+      if (s) S.log('Administrator logged out', s.role, s.mallId, s.name + ' signed out.');
+      clearSession();
+      location.href = siteRoot() + 'mallbuddy.html';
+    });
   }
 
   /* ---------------- RBAC guard -------------------------------------------- */
@@ -140,18 +147,17 @@
     S.init();
     var s = getSession();
     var base = siteRoot();
-    if (!s) { location.replace(base + (role === 'MALL_ADMIN' ? 'mall-admin/login.html' : 'admin/login.html')); return null; }
-    if (isExpired()) { clearSession(); location.replace(base + (role === 'MALL_ADMIN' ? 'mall-admin/login.html?reason=timeout' : 'admin/login.html?reason=timeout')); return null; }
+    if (!s) { location.replace(base + 'login.html'); return null; }
+    if (isExpired()) { clearSession(); location.replace(base + 'login.html?reason=timeout'); return null; }
     if (s.role !== role) {
-      // wrong role -> send to their own home
-      var home = s.role === 'SUPER_ADMIN' ? 'admin/dashboard.html' : 'mall-admin/dashboard.html';
-      location.replace(base + home); return null;
+      clearSession();
+      location.replace(base + 'login.html'); return null;
     }
     var account = S.get(role === 'SUPER_ADMIN' ? 'superAdmins' : 'mallAdmins', s.userId);
     if (!account || account.status !== 'active' || account.role !== role ||
         (role === 'MALL_ADMIN' && account.mallId !== s.mallId)) {
       clearSession();
-      location.replace(base + (role === 'MALL_ADMIN' ? 'mall-admin/login.html?reason=inactive' : 'admin/login.html?reason=inactive'));
+      location.replace(base + 'login.html?reason=inactive');
       return null;
     }
     touch();
@@ -360,7 +366,7 @@
     // opts: { role, brand, active, nav:[{id,label,icon,group,badge}], user, onNav }
     var sidebar = el('aside', { class: 'sidebar' });
     sidebar.appendChild(el('div', { class: 'brand' }, [
-      el('b', { text: 'M' }),
+      el('img', { class: 'brand-logo', src: siteRoot() + 'logo1mallbuddy.png', alt: '' }),
       el('div', {}, [el('span', { text: opts.brand || 'MallBuddy' }), el('small', { text: opts.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Mall Admin' })])
     ]));
     var nav = el('nav');

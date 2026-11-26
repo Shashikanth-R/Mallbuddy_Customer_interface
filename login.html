@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose Login · MallBuddy</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="logo1mallbuddy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+<style>
+.auth-card{max-width:480px}
+.role-options{display:grid;gap:12px}
+.role-card{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid var(--border);border-radius:var(--radius-sm);background:#fff;color:var(--text);text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.role-card:hover{border-color:var(--primary);box-shadow:var(--shadow);transform:translateY(-1px);text-decoration:none}
+.role-card:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.role-mark{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--primary-soft);color:var(--primary-dark);font:800 .85rem var(--font-head)}
+.role-copy{display:grid;gap:4px}
+.role-copy strong{font:700 .95rem var(--font-head);color:var(--navy)}
+.role-copy small{color:var(--muted);font-size:.8rem}
+.role-arrow{margin-left:auto;color:var(--primary);font-size:1.2rem}
+.chooser-back{margin-top:22px}
+@media(max-width:480px){.auth-main{padding:28px 20px}.role-card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <div class="brand"><img class="brand-logo" src="logo1mallbuddy.png" alt=""> MallBuddy</div>
+    <div>
+      <h1>Choose your MallBuddy workspace.</h1>
+      <p>Pick the account type you use. Each option takes you to its own sign-in and dashboard.</p>
+      <div class="feat">
+        <div><span class="fi">SA</span> Platform-wide administration</div>
+        <div><span class="fi">MA</span> Tools for your assigned mall</div>
+      </div>
+    </div>
+    <div class="foot">Demo prototype · Frontend-only authentication · Not production secure</div>
+  </aside>
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="choose-heading">
+      <div class="logo-sm"><img class="brand-logo" src="logo1mallbuddy.png" alt=""> MallBuddy</div>
+      <h2 id="choose-heading">Choose your login</h2>
+      <p class="sub">Select the workspace you want to sign in to.</p>
+      <div class="role-options">
+        <a class="role-card" href="admin/login.html">
+          <span class="role-mark" aria-hidden="true">SA</span>
+          <span class="role-copy">
+            <strong>Super Admin</strong>
+            <small>Manage MallBuddy and onboard partner malls.</small>
+          </span>
+          <span class="role-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="role-card" href="mall-admin/login.html">
+          <span class="role-mark" aria-hidden="true">MA</span>
+          <span class="role-copy">
+            <strong>Mall Partner Admin</strong>
+            <small>Manage your assigned mall, stores, offers and events.</small>
+          </span>
+          <span class="role-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+      <p class="small muted chooser-back"><a href="index.html">← Back to MallBuddy website</a></p>
+    </section>
+  </main>
+</div>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+window.MBApp.clearSession();
+var reason = new URLSearchParams(location.search).get('reason');
+if (reason) {
+  document.querySelectorAll('.role-card').forEach(function (link) {
+    link.href += '?reason=' + encodeURIComponent(reason);
+  });
+}
+</script>
+</body>
+</html>

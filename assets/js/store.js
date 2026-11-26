@@ -105,7 +105,7 @@
       }],
       mallAdmins: [{
         id: 'admin_001', name: 'Elements Demo Admin',
-        email: 'admin@elements.local', username: 'elementsadmin',
+        email: 'admin@elements.local', username: 'mallbuddyadmin',
         role: 'MALL_ADMIN', mallId: mallId, status: 'active',
         lastLogin: null, createdAt: now()
       }],
@@ -194,6 +194,14 @@
       // ensure any new collections exist without overwriting existing data
       var s2 = seed();
       COLLECTIONS.forEach(function (c) { if (read(c, null) == null) write(c, s2[c]); });
+      var mallAdmins = read('mallAdmins', []);
+      var demoAdmin = mallAdmins.filter(function (admin) {
+        return admin.id === 'admin_001' && admin.username === 'elementsadmin';
+      })[0];
+      if (demoAdmin) {
+        demoAdmin.username = 'mallbuddyadmin';
+        write('mallAdmins', mallAdmins);
+      }
     }
     initialized = true;
   }

@@ -19,6 +19,8 @@ profiles, and edit the public website — all without touching source code.
 mallbuddy_new_interface/
 ├── index.html                 # redirects to the public website
 ├── mallbuddy.html             # existing public website (preserved + wired to data layer)
+├── logo1mallbuddy.png         # MallBuddy brand logo used throughout the site
+├── login.html                 # choose the Super Admin or Mall Admin sign-in
 ├── admin/
 │   ├── login.html             # Super Admin login
 │   └── dashboard.html         # Super Admin dashboard (all modules, hash-routed)
@@ -43,16 +45,15 @@ because it contains a hard-coded demo-auth hash. `admin.html` is not part of thi
 
 ---
 
-## 2. Super Admin demo login
+## 2. Admin demo logins
 
-1. Open `admin/login.html` (or from the public site footer → **Admin Login**).
-2. Username: `superadmin`  ·  Password: `demo1234`
-3. Click **Fill demo credentials** to autofill.
+1. Open `login.html` and choose **Super Admin** or **Mall Partner Admin**.
+2. Super Admin username: `superadmin`  ·  Password: `demo1234`
 
 ## 3. Mall Admin demo login
 
-1. Open `mall-admin/login.html`.
-2. Username: `elementsadmin`  ·  Password: `demo1234`
+1. From `login.html`, choose **Mall Partner Admin**.
+2. Username: `mallbuddyadmin`  ·  Password: `demo1234`
 3. This account is scoped to the demo **Elements Mall** only.
 
 > Credentials are demo-only and stored in the browser. **Do not use real passwords.**

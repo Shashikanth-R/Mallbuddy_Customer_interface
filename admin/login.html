@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Super Admin Login · MallBuddy</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../logo1mallbuddy.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/admin.css">
@@ -12,7 +13,7 @@
 <body>
 <div class="auth-wrap">
   <aside class="auth-side">
-    <div class="brand"><b>M</b> MallBuddy</div>
+    <div class="brand"><img class="brand-logo" src="../logo1mallbuddy.png" alt=""> MallBuddy</div>
     <div>
       <h1>Central control for the entire MallBuddy ecosystem.</h1>
       <p>Onboard malls, manage partnerships, publish profiles and control the public website — all from one place.</p>
@@ -27,7 +28,7 @@
   </aside>
   <main class="auth-main">
     <div class="auth-card">
-      <div class="logo-sm"><b>M</b> MallBuddy</div>
+      <div class="logo-sm"><img class="brand-logo" src="../logo1mallbuddy.png" alt=""> MallBuddy</div>
       <h2>Super Admin Login</h2>
       <p class="sub">Sign in to the MallBuddy central administration.</p>
       <div class="msg" id="msg" role="alert"></div>
@@ -51,15 +52,7 @@
         </div>
         <button class="btn lg block" type="submit" id="submitBtn">Sign in</button>
       </form>
-      <div class="demo-note">
-        <b>Demo credentials (prototype only):</b><br>
-        Username <code>superadmin</code> · Password <code>demo1234</code>
-        <div class="demo-creds">
-          <button type="button" id="fillDemo">Fill demo credentials</button>
-        </div>
-        <div style="margin-top:10px">This login is demonstration-only. Credentials are stored in your browser and are not secure. Do not use real passwords.</div>
-      </div>
-      <p class="small muted" style="margin-top:18px"><a href="../index.html">← Back to MallBuddy website</a></p>
+      <p class="small muted" style="margin-top:18px"><a href="../login.html">← Choose login type</a> · <a href="../index.html">Back to MallBuddy website</a></p>
     </div>
   </main>
 </div>
@@ -69,28 +62,24 @@
 (function(){
   var A = window.MBApp, S = window.MBStore;
   S.init();
+  A.clearSession();
   var params = new URLSearchParams(location.search);
   var reason = params.get('reason');
   var msg = document.getElementById('msg');
   if (reason === 'timeout') { msg.className='msg show bad'; msg.textContent='Your session expired. Please sign in again.'; }
   else if (reason === 'inactive') { msg.className='msg show bad'; msg.textContent='This account is inactive or no longer available. Contact the platform owner.'; }
   else if (reason === 'loggedout') { msg.className='msg show ok'; msg.textContent='You have been signed out.'; }
-  else if (A.getSession() && A.getSession().role === 'SUPER_ADMIN') { location.replace('dashboard.html'); return; }
 
   document.getElementById('pwToggle').onclick = function(){
     var pw = document.getElementById('pw');
     if (pw.type === 'password') { pw.type='text'; this.textContent='Hide'; }
     else { pw.type='password'; this.textContent='Show'; }
   };
-  document.getElementById('fillDemo').onclick = function(){
-    document.getElementById('id').value='superadmin';
-    document.getElementById('pw').value=A.DEMO_PW;
-  };
   document.getElementById('resetLink').onclick = function(e){
     e.preventDefault();
     A.modal({
       title:'Password reset (prototype)',
-      body:[A.el('p',{text:'In a production system this would email a secure reset link. This frontend prototype cannot send email. Use the demo credentials shown on this page to sign in.'})],
+      body:[A.el('p',{text:'This frontend prototype cannot send a password reset email. Contact the platform owner to reset this demo account.'})],
       footer:[A.el('button',{class:'btn',text:'Got it',onclick:function(){this.closest('.modal-back').querySelector('.m-head button').click();}})]
     });
   };
