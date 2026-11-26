@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mall Profile · MallBuddy</title>
+<meta name="description" content="Explore a mall on MallBuddy — stores, offers, events and facilities.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css">
+<style>
+  .pub-header{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40}
+  .pub-header .wrap{max-width:1100px;margin:auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:16px}
+  .pub-header .logo{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:800;color:var(--navy);font-size:1.15rem}
+  .pub-header .logo b{width:30px;height:30px;border-radius:8px;background:var(--primary);display:grid;place-items:center;color:#fff;font-size:1rem}
+  .pub-header .spacer{flex:1}
+  .pub-hero{position:relative;background:var(--surface);border-bottom:1px solid var(--border)}
+  .pub-hero .cover{height:300px;background:var(--surface-2);overflow:hidden;position:relative;display:grid;place-items:center}
+  .pub-hero .cover img{width:100%;height:100%;object-fit:cover}
+  .pub-hero .cover .ph{font-family:var(--font-head);font-weight:800;font-size:3rem;color:var(--primary-soft)}
+  .pub-hero .info{max-width:1100px;margin:-70px auto 0;padding:0 24px;position:relative;z-index:2}
+  .pub-hero .info .card{background:#fff;box-shadow:var(--shadow-lg);padding:26px;display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+  .pub-hero .logo-box{width:110px;height:110px;border-radius:16px;background:var(--surface);display:grid;place-items:center;overflow:hidden;flex:none;border:1px solid var(--border)}
+  .pub-hero .logo-box img{width:100%;height:100%;object-fit:cover}
+  .pub-hero .logo-box span{font-family:var(--font-head);font-weight:800;font-size:2rem;color:var(--primary)}
+  .pub-hero .head-txt{flex:1;min-width:220px}
+  .pub-hero h1{font-size:1.9rem}
+  .pub-hero .meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.9rem;color:var(--muted)}
+  .pub-hero .meta span{display:flex;align-items:center;gap:6px}
+  .pub-wrap{max-width:1100px;margin:auto;padding:32px 24px 70px}
+  .pub-section{margin-bottom:40px}
+  .pub-section h2{font-size:1.4rem;margin-bottom:6px}
+  .pub-section .sub{color:var(--muted);margin-bottom:20px}
+  .pub-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .pub-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm)}
+  .pub-card .pc-img{height:130px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+  .pub-card .pc-img img{width:100%;height:100%;object-fit:cover}
+  .pub-card .pc-body{padding:16px}
+  .pub-card .pc-body h3{font-size:1rem}
+  .pub-card .pc-body .m{font-size:.82rem;color:var(--muted);margin-top:4px}
+  .pub-card .pc-body p{font-size:.85rem;margin-top:8px}
+  .fac-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .fac-item{background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:10px}
+  .fac-item .fi{width:34px;height:34px;border-radius:8px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:none}
+  .pub-footer{background:var(--navy);color:#c7d5ea;padding:40px 24px;margin-top:40px}
+  .pub-footer .wrap{max-width:1100px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.88rem}
+  .pub-footer a{color:#fff}
+  .notfound{min-height:100vh;display:grid;place-items:center;padding:30px;background:var(--surface)}
+  @media(max-width:640px){.pub-hero .cover{height:200px}.pub-hero .info .card{padding:18px}.pub-hero h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<div id="pubRoot"></div>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  var A=window.MBApp,S=window.MBStore,el=A.el,qs=A.qs;
+  S.init();
+  var root=document.getElementById('pubRoot');
+
+  function getSlug(){ var h=location.hash.replace(/^#\/?/,''); var parts=h.split('/'); return parts[1]||parts[0]||''; }
+
+  function header(){
+    var h=el('header',{class:'pub-header'});
+    h.appendChild(el('div',{class:'wrap'},[
+      el('a',{class:'logo',href:'../index.html'},[el('b',{text:'M'}),'MallBuddy']),
+      el('div',{class:'spacer'}),
+      el('a',{class:'btn ghost sm',href:'../index.html#explore',text:'Explore Malls'}),
+      el('a',{class:'btn sm',href:'../index.html#partner',text:'Partner With Us'})
+    ]));
+    return h;
+  }
+  function footer(){
+    var w=S.website().footer;
+    var f=el('footer',{class:'pub-footer'});
+    f.appendChild(el('div',{class:'wrap'},[
+      el('div',{},[el('b',{text:'MallBuddy',style:'color:#fff'}),el('p',{text:w.description||'',style:'color:#9fb2cc;margin-top:8px;max-width:420px'})]),
+      el('div',{},[
+        w.email?el('a',{href:'mailto:'+w.email,text:w.email}):null,
+        el('div',{style:'margin-top:8px'},[el('a',{href:'../index.html#contact',text:'Contact'})])
+      ])
+    ]));
+    return f;
+  }
+
+  function notFound(slug){
+    A.clear(root);
+    root.appendChild(header());
+    var c=el('div',{class:'notfound'});
+    c.appendChild(el('div',{class:'center-card'},[
+      el('div',{class:'ci'},[A.icon('mall')]),
+      el('h1',{text:'Mall not found'}),
+      el('p',{text:'We couldn’t find a published mall with the address “'+(slug||'')+'”. It may not be published in this browser, or the link may be incorrect.'}),
+      el('a',{class:'btn',href:'../index.html#explore',text:'Browse all malls'})
+    ]));
+    root.appendChild(c);
+    root.appendChild(footer());
+    document.title='Mall not found · MallBuddy';
+  }
+
+  function render(){
+    var slug=getSlug();
+    var mall=S.mallBySlug(slug);
+    if(!mall||mall.publicationStatus!=='published'){ notFound(slug); return; }
+    A.clear(root);
+    root.appendChild(header());
+
+    var stores=S.byMall('stores',mall.id);
+    var offers=S.byMall('offers',mall.id).filter(function(o){return o.publicationStatus==='published';});
+    var events=S.byMall('events',mall.id).filter(function(e){return e.publicationStatus==='published';});
+    var facs=S.byMall('facilities',mall.id);
+    var gallery=S.byMall('galleries',mall.id);
+    var cover=gallery.filter(function(g){return g.cover;})[0]||gallery[0];
+
+    // HERO
+    var hero=el('section',{class:'pub-hero'});
+    var coverBox=el('div',{class:'cover'});
+    if(mall.coverImage)coverBox.appendChild(el('img',{src:mall.coverImage,alt:mall.name}));
+    else if(cover&&cover.url)coverBox.appendChild(el('img',{src:cover.url,alt:mall.name}));
+    else coverBox.appendChild(el('div',{class:'ph',text:(mall.name||'M')[0]}));
+    hero.appendChild(coverBox);
+    var info=el('div',{class:'info'});
+    var card=el('div',{class:'card'});
+    var logoBox=el('div',{class:'logo-box'});
+    if(mall.logo)logoBox.appendChild(el('img',{src:mall.logo,alt:mall.name})); else logoBox.appendChild(el('span',{text:(mall.name||'M')[0]}));
+    card.appendChild(logoBox);
+    var txt=el('div',{class:'head-txt'});
+    txt.appendChild(el('h1',{text:mall.name}));
+    var meta=el('div',{class:'meta'});
+    if(mall.city)meta.appendChild(el('span',{},[A.icon('mall'),mall.city+(mall.state?', '+mall.state:'')]));
+    if(mall.category)meta.appendChild(el('span',{},[A.icon('tag'),mall.category]));
+    if(mall.operatingHours)meta.appendChild(el('span',{},[A.icon('calendar'),mall.operatingHours]));
+    txt.appendChild(meta);
+    if(mall.description)txt.appendChild(el('p',{text:mall.description,style:'margin-top:14px'}));
+    var actions=el('div',{class:'row wrap mt-16'});
+    if(mall.website)actions.appendChild(el('a',{class:'btn sm',href:safeUrl(mall.website),target:'_blank',rel:'noopener',text:'Official website'}));
+    if(mall.mapUrl)actions.appendChild(el('a',{class:'btn ghost sm',href:safeUrl(mall.mapUrl),target:'_blank',rel:'noopener',text:'View on map'}));
+    if(mall.contactPhone)actions.appendChild(el('a',{class:'btn ghost sm',href:'tel:'+mall.contactPhone,text:mall.contactPhone}));
+    txt.appendChild(actions);
+    card.appendChild(txt); info.appendChild(card); hero.appendChild(info);
+    root.appendChild(hero);
+
+    var wrap=el('div',{class:'pub-wrap'});
+
+    // ABOUT / contact strip
+    if(mall.address||mall.contactEmail){
+      var about=el('section',{class:'pub-section'});
+      about.appendChild(el('h2',{text:'About & location'}));
+      var kv=el('dl',{class:'kv'});
+      if(mall.address){kv.appendChild(el('dt',{text:'Address'}));kv.appendChild(el('dd',{text:mall.address}));}
+      if(mall.contactEmail){kv.appendChild(el('dt',{text:'Email'}));kv.appendChild(el('dd',{},[el('a',{href:'mailto:'+mall.contactEmail,text:mall.contactEmail})]));}
+      if(mall.contactPhone){kv.appendChild(el('dt',{text:'Phone'}));kv.appendChild(el('dd',{text:mall.contactPhone}));}
+      about.appendChild(kv); wrap.appendChild(about);
+    }
+
+    // OFFERS
+    if(offers.length){
+      var s=el('section',{class:'pub-section'}); s.appendChild(el('h2',{text:'Offers & promotions'})); s.appendChild(el('div',{class:'sub',text:'Current offers at '+mall.name+'.'}));
+      var g=el('div',{class:'pub-cards'});
+      offers.forEach(function(o){
+        var c=el('div',{class:'pub-card'}); var im=el('div',{class:'pc-img'});
+        if(o.banner)im.appendChild(el('img',{src:o.banner,alt:o.title})); else im.appendChild(A.icon('tag'));
+        c.appendChild(im);
+        var b=el('div',{class:'pc-body'}); b.appendChild(el('h3',{text:o.title}));
+        if(o.startDate||o.endDate)b.appendChild(el('div',{class:'m',text:(o.startDate?A.fmtDate(o.startDate):'')+(o.endDate?' – '+A.fmtDate(o.endDate):'')}));
+        if(o.description)b.appendChild(el('p',{text:o.description}));
+        if(o.featured)b.appendChild(el('span',{class:'badge amber no-dot',text:'★ Featured',style:'margin-top:10px'}));
+        c.appendChild(b); g.appendChild(c);
+      });
+      s.appendChild(g); wrap.appendChild(s);
+    }
+
+    // STORES
+    if(stores.length){
+      var ss=el('section',{class:'pub-section'}); ss.appendChild(el('h2',{text:'Stores'})); ss.appendChild(el('div',{class:'sub',text:stores.length+' stores in '+mall.name+'.'}));
+      var sg=el('div',{class:'pub-cards'});
+      stores.forEach(function(st){
+        var c=el('div',{class:'pub-card'}); var im=el('div',{class:'pc-img'});
+        if(st.logo)im.appendChild(el('img',{src:st.logo,alt:st.name})); else im.appendChild(el('span',{style:'font-family:var(--font-head);font-weight:800;font-size:1.6rem;color:var(--primary)',text:(st.name||'?')[0]}));
+        c.appendChild(im);
+        var b=el('div',{class:'pc-body'}); b.appendChild(el('h3',{text:st.name}));
+        var m=[]; if(st.category)m.push(st.category); if(st.floor)m.push(st.floor); if(st.location)m.push(st.location);
+        if(m.length)b.appendChild(el('div',{class:'m',text:m.join(' · ')}));
+        if(st.description)b.appendChild(el('p',{text:st.description}));
+        if(st.featured)b.appendChild(el('span',{class:'badge amber no-dot',text:'★ Featured',style:'margin-top:10px'}));
+        c.appendChild(b); sg.appendChild(c);
+      });
+      ss.appendChild(sg); wrap.appendChild(ss);
+    }
+
+    // EVENTS
+    if(events.length){
+      var es=el('section',{class:'pub-section'}); es.appendChild(el('h2',{text:'Events'})); es.appendChild(el('div',{class:'sub',text:'Upcoming and current events.'}));
+      var eg=el('div',{class:'pub-cards'});
+      events.forEach(function(ev){
+        var c=el('div',{class:'pub-card'}); var im=el('div',{class:'pc-img'});
+        if(ev.banner)im.appendChild(el('img',{src:ev.banner,alt:ev.title})); else im.appendChild(A.icon('calendar'));
+        c.appendChild(im);
+        var b=el('div',{class:'pc-body'}); b.appendChild(el('h3',{text:ev.title}));
+        var m=[]; if(ev.startDate)m.push(A.fmtDate(ev.startDate)); if(ev.startTime)m.push(ev.startTime); if(ev.location)m.push(ev.location);
+        if(m.length)b.appendChild(el('div',{class:'m',text:m.join(' · ')}));
+        if(ev.description)b.appendChild(el('p',{text:ev.description}));
+        c.appendChild(b); eg.appendChild(c);
+      });
+      es.appendChild(eg); wrap.appendChild(es);
+    }
+
+    // FACILITIES
+    if(facs.length){
+      var fs=el('section',{class:'pub-section'}); fs.appendChild(el('h2',{text:'Facilities'})); fs.appendChild(el('div',{class:'sub',text:'Amenities available at the mall.'}));
+      var fg=el('div',{class:'fac-list'});
+      facs.filter(function(f){return f.available!==false;}).forEach(function(f){
+        fg.appendChild(el('div',{class:'fac-item'},[el('div',{class:'fi'},[A.icon('facility')]),el('div',{},[el('div',{style:'font-weight:700',text:f.name}),f.description?el('div',{class:'tiny muted',text:f.description}):null])]));
+      });
+      if(fg.children.length)fs.appendChild(fg); else fs.appendChild(el('p',{class:'muted',text:'No facilities listed.'}));
+      wrap.appendChild(fs);
+    }
+
+    // GALLERY
+    if(gallery.length){
+      var gs=el('section',{class:'pub-section'}); gs.appendChild(el('h2',{text:'Gallery'}));
+      var gg=el('div',{class:'thumb-grid'});
+      gallery.forEach(function(g){ var c=el('div',{class:'thumb-card'}); var im=el('div',{class:'th-img',style:'height:150px'}); if(g.url)im.appendChild(el('img',{src:g.url,alt:g.description||mall.name})); c.appendChild(im); if(g.description)c.appendChild(el('div',{class:'th-body'},[el('div',{class:'th-desc',text:g.description})])); gg.appendChild(c); });
+      gs.appendChild(gg); wrap.appendChild(gs);
+    }
+
+    if(!offers.length&&!stores.length&&!events.length&&!facs.length){
+      wrap.appendChild(A.emptyState('More coming soon','This mall’s stores, offers and events will appear here as they are published.','mall'));
+    }
+
+    root.appendChild(wrap);
+    root.appendChild(footer());
+    document.title=mall.name+' · MallBuddy';
+  }
+
+  function safeUrl(u){ try{ var x=new URL(u); if(x.protocol==='http:'||x.protocol==='https:')return x.href; }catch(e){} return '#'; }
+
+  window.addEventListener('hashchange',render);
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · MallBuddy Mall Admin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  var A=window.MBApp, S=window.MBStore, el=A.el, qs=A.qs;
+  var sess=A.requireRole('MALL_ADMIN'); if(!sess)return;
+  var mall=A.currentMall();
+  if(!mall){ document.body.innerHTML=''; var c=A.el('div',{class:'center-screen'}); c.appendChild(A.el('div',{class:'center-card'},[A.el('div',{class:'ci'},[A.icon('warn')]),A.el('h1',{text:'Mall not found'}),A.el('p',{text:'Your account is not assigned to a valid mall. Contact MallBuddy support.'}),A.el('a',{class:'btn',href:'login.html',text:'Back to login'})])); document.body.appendChild(c); return; }
+
+  var NAV=[
+    {id:'dashboard',label:'Dashboard',icon:'grid',group:'Mall'},
+    {id:'profile',label:'Mall Profile',icon:'mall'},
+    {id:'stores',label:'Store Management',icon:'store',group:'Manage'},
+    {id:'offers',label:'Offers & Promotions',icon:'tag'},
+    {id:'events',label:'Events Management',icon:'calendar'},
+    {id:'facilities',label:'Facilities Management',icon:'facility'},
+    {id:'gallery',label:'Mall Gallery',icon:'image'},
+    {id:'feedback',label:'Customer Feedback',icon:'star',group:'Insights'},
+    {id:'analytics',label:'Mall Analytics',icon:'chart'},
+    {id:'settings',label:'Account Settings',icon:'settings',group:'System'}
+  ];
+  var shell=A.buildShell({role:'MALL_ADMIN',brand:mall.name,crumb:'Dashboard',nav:NAV,user:sess,onNav:function(id){location.hash=id;}});
+  var content=shell.content;
+  // crumb shows mall name
+  shell.topbar.querySelector('.crumb').innerHTML='<b>'+A.esc(mall.name)+'</b> / <span id="crumbPage">Dashboard</span>';
+
+  var routes={};
+  function route(id){ (routes[id]||routes.dashboard)(); var cp=qs('#crumbPage'); if(cp){var item=NAV.filter(function(n){return n.id===id;})[0]; cp.textContent=item?item.label:'Dashboard';} }
+  window.addEventListener('hashchange',function(){var id=location.hash.slice(1)||'dashboard';if(!routes[id])id='dashboard';route(id);});
+
+  function pageHead(title,sub,actions){
+    return el('div',{class:'page-head'},[
+      el('div',{},[el('h1',{text:title}),sub?el('p',{text:sub}):null]),
+      actions?el('div',{class:'page-actions'},actions):null
+    ]);
+  }
+  function statCard(label,value,sub,ico,color){
+    return el('div',{class:'stat '+(color||'blue')},[
+      el('div',{class:'label'},[el('span',{class:'dot-ico'},[A.icon(ico)]),label]),
+      el('div',{class:'value',text:value}),
+      sub?el('div',{class:'sub',text:sub}):null
+    ]);
+  }
+  function refresh(){route(location.hash.slice(1)||'dashboard');}
+  function mallUrl(){ var base=location.href.split('/mall-admin/')[0]; return base+'/mall/mall-profile.html#/mall/'+mall.slug; }
+
+  /* ============ DASHBOARD ============ */
+  routes.dashboard=function(){
+    A.clear(content);
+    var stores=S.byMall('stores',mall.id),offers=S.byMall('offers',mall.id),
+        events=S.byMall('events',mall.id),facs=S.byMall('facilities',mall.id),
+        fbs=S.all('feedback').filter(function(f){return f.mallId===mall.id;});
+    var upcoming=events.filter(function(e){return e.publicationStatus==='published'&&e.startDate&&new Date(e.startDate)>=new Date();}).length;
+    // profile completion
+    var fields=[mall.name,mall.description,mall.city,mall.contactEmail,mall.contactPhone,mall.operatingHours,mall.website,mall.logo,mall.coverImage];
+    var filled=fields.filter(Boolean).length; var pct=Math.round(filled/fields.length*100);
+
+    content.appendChild(pageHead('Welcome, '+sess.name.split(' ')[0],'Here’s the latest for '+mall.name+'.',[
+      el('button',{class:'btn ghost',text:'View public profile',onclick:function(){window.open(mallUrl(),'_blank');}})
+    ]));
+
+    var compCard=el('div',{class:'card mb-24'}); var cb=el('div',{class:'card-body'});
+    cb.appendChild(el('div',{class:'row spread mb-8'},[el('h3',{text:'Mall profile completion'}),el('b',{text:pct+'%'})]));
+    var prog=el('div',{class:'progress'+(pct>=80?' green':'')}); var fill=el('div',{class:'pg-fill',style:'width:'+pct+'%'}); prog.appendChild(fill); cb.appendChild(prog);
+    cb.appendChild(el('p',{class:'small muted mt-8',text:'Complete your profile to appear richer on your public page.'}));
+    compCard.appendChild(cb); content.appendChild(compCard);
+
+    content.appendChild(el('div',{class:'stat-grid'},[
+      statCard('Stores',stores.length,'','store','blue'),
+      statCard('Active Offers',offers.filter(function(o){return o.publicationStatus==='published';}).length,'','tag','green'),
+      statCard('Upcoming Events',upcoming,'','calendar','cyan'),
+      statCard('Facilities',facs.length,'','facility','amber'),
+      statCard('Feedback',fbs.length,'','star','blue')
+    ]));
+
+    var card=el('div',{class:'card'}); var head=el('div',{class:'card-head'},[el('h3',{text:'Recent activity'}),el('button',{class:'btn-link',text:'View profile →',onclick:function(){location.hash='profile';}})]);
+    var body=el('div',{class:'card-body'});
+    var logs=S.all('activityLogs').filter(function(l){return l.mallId===mall.id;}).sort(function(a,b){return new Date(b.timestamp)-new Date(a.timestamp);}).slice(0,8);
+    if(!logs.length)body.appendChild(A.emptyState('No activity yet','Your changes will appear here.','log'));
+    else{var tl=el('div',{class:'timeline'});logs.forEach(function(l){tl.appendChild(el('div',{class:'tl-item'},[el('div',{class:'tl-ico'},[A.icon('log')]),el('div',{class:'tl-body'},[el('b',{text:l.action}),l.description?el('p',{text:l.description}):null]),el('div',{class:'tl-time',text:A.timeAgo(l.timestamp)})]));});body.appendChild(tl);}
+    card.appendChild(head);card.appendChild(body);content.appendChild(card);
+  };
+
+  /* ============ PROFILE (limited fields) ============ */
+  routes.profile=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Mall Profile','Edit public-facing details. Partnership, plan, slug and publication are controlled by MallBuddy.'));
+    content.appendChild(el('div',{class:'notice info'},[el('span',{class:'ni'},[A.icon('lock')]),el('div',{text:'Fields marked “controlled” can only be changed by the MallBuddy Super Admin. Contact support for those changes.'})]));
+
+    var form=el('form',{id:'profileForm',novalidate:''});
+    form.appendChild(section('Public information',[
+      textArea('Description','description',mall.description),
+      textInput('Contact email','contactEmail',mall.contactEmail,'email'),
+      textInput('Contact phone','contactPhone',mall.contactPhone,'tel'),
+      textInput('Operating hours','operatingHours',mall.operatingHours),
+      textInput('Official website','website',mall.website,'url'),
+      textInput('City','city',mall.city),
+      textInput('State','state',mall.state),
+      textInput('Full address','address',mall.address),
+      textInput('Google Maps URL','mapUrl',mall.mapUrl,'url')
+    ]));
+    form.appendChild(section('Branding & images',[
+      imageField('Mall logo','logo',mall.logo),
+      imageField('Cover image','coverImage',mall.coverImage),
+      imageField('Banner image','bannerImage',mall.bannerImage)
+    ]));
+    form.appendChild(section('Social media',[
+      textInput('Twitter URL','tw',(mall.social||{}).twitter,'url'),
+      textInput('Instagram URL','ig',(mall.social||{}).instagram,'url'),
+      textInput('LinkedIn URL','li',(mall.social||{}).linkedin,'url'),
+      textInput('Facebook URL','fb',(mall.social||{}).facebook,'url')
+    ]));
+    // controlled (read-only)
+    var ctrl=el('div',{class:'form-section'});
+    ctrl.appendChild(el('h3',{text:'Controlled by MallBuddy'}));
+    ctrl.appendChild(el('div',{class:'sec-sub',text:'These cannot be edited here.'}));
+    var cg=el('div',{class:'form-grid'});
+    [['Partnership status',mall.partnershipStatus],['Plan',mall.plan],['Agreement status',mall.agreementStatus],['Publication status',mall.publicationStatus],['URL slug',mall.slug]].forEach(function(p){
+      var f=el('div',{class:'field'}); f.appendChild(el('label',{text:p[0]})); var i=el('input',{value:p[1],disabled:''}); f.appendChild(i); cg.appendChild(f);
+    });
+    ctrl.appendChild(cg); form.appendChild(ctrl);
+
+    var actions=el('div',{class:'row spread mt-24'},[
+      el('button',{type:'button',class:'btn ghost',text:'View public profile',onclick:function(){window.open(mallUrl(),'_blank');}}),
+      el('button',{type:'submit',class:'btn',text:'Save changes'})
+    ]);
+    form.appendChild(actions);
+    content.appendChild(form);
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var email=qs('[name=contactEmail]',form);
+      if(email.value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)){email.closest('.field').classList.add('invalid');A.toast('Invalid email','err');return;}
+      S.update('malls',mall.id,{
+        description:val('description'),contactEmail:val('contactEmail'),contactPhone:val('contactPhone'),
+        operatingHours:val('operatingHours'),website:val('website'),city:val('city'),state:val('state'),
+        address:val('address'),mapUrl:val('mapUrl'),logo:val('logo'),coverImage:val('coverImage'),bannerImage:val('bannerImage'),
+        social:{twitter:val('tw'),instagram:val('ig'),linkedin:val('li'),facebook:val('fb')}
+      });
+      S.log('Mall profile updated','MALL_ADMIN',mall.id,mall.name+' profile updated.');
+      A.toast('Profile saved','ok');
+    });
+
+    function section(title,fields){ var s=el('div',{class:'form-section'}); s.appendChild(el('h3',{text:title})); var g=el('div',{class:'form-grid'}); fields.forEach(function(f){g.appendChild(f);}); s.appendChild(g); return s; }
+  };
+
+  /* ============ STORES ============ */
+  routes.stores=function(){ entityPage('stores','Store Management','store'); };
+  routes.offers=function(){ entityPage('offers','Offers & Promotions','tag'); };
+  routes.events=function(){ entityPage('events','Events Management','calendar'); };
+  routes.facilities=function(){ entityPage('facilities','Facilities Management','facility'); };
+
+  function entityPage(coll,title,ico){
+    A.clear(content);
+    content.appendChild(pageHead(title,'Manage '+title.toLowerCase()+' for '+mall.name+'.',[
+      el('button',{class:'btn',text:'＋ Add',onclick:function(){openEntity(coll,null);}})
+    ]));
+    var toolbar=el('div',{class:'toolbar'});
+    var search=el('input',{type:'search',placeholder:'Search '+title.toLowerCase()+'…'});
+    toolbar.appendChild(el('div',{class:'search'},[el('span',{class:'si'},[A.icon('search')]),search]));
+    var categoryFilter=null;
+    if(coll==='stores'){
+      categoryFilter=el('select');
+      categoryFilter.appendChild(el('option',{value:'',text:'All categories'}));
+      Array.from(new Set(S.byMall('stores',mall.id).map(function(item){return item.category;}).filter(Boolean))).sort().forEach(function(category){
+        categoryFilter.appendChild(el('option',{value:category,text:category}));
+      });
+      toolbar.appendChild(categoryFilter);
+    }
+    content.appendChild(toolbar);
+    var wrap=el('div'); content.appendChild(wrap);
+    search.addEventListener('input',render);
+    if(categoryFilter)categoryFilter.addEventListener('change',render);
+    function render(){
+      A.clear(wrap);
+      var query=search.value.trim().toLowerCase();
+      var selectedCategory=categoryFilter?categoryFilter.value:'';
+      var list=S.byMall(coll,mall.id).filter(function(item){
+        var text=[item.name,item.title,item.category,item.floor,item.location,item.description].join(' ').toLowerCase();
+        return (!query||text.indexOf(query)>-1)&&(!selectedCategory||item.category===selectedCategory);
+      });
+      if(!list.length){wrap.appendChild(A.emptyState('No '+(coll==='facilities'?'facilities':coll), 'Add your first entry.','plus'));return;}
+      var tw=el('div',{class:'table-wrap'});var t=el('table',{class:'data'});
+      var cols=coll==='stores'?['Name','Category','Floor','Featured']:coll==='offers'?['Title','Dates','Featured','Status']:coll==='events'?['Title','Date','Status']:['Name','Available'];
+      t.appendChild(el('thead',{},[el('tr',{},cols.map(function(c){return el('th',{text:c});}).concat([el('th',{class:'text-right',text:'Actions'})]))]));
+      var tb=el('tbody');
+      list.forEach(function(r){
+        var tr=el('tr');
+        if(coll==='stores'){
+          tr.appendChild(el('td',{class:'cell-strong',text:r.name})); tr.appendChild(el('td',{text:r.category||'—'})); tr.appendChild(el('td',{text:r.floor||'—'}));
+          tr.appendChild(el('td',{},[r.featured?el('span',{class:'badge amber no-dot',text:'★ Featured'}):el('span',{class:'muted tiny',text:'—'})]));
+        } else if(coll==='offers'){
+          tr.appendChild(el('td',{class:'cell-strong',text:r.title})); tr.appendChild(el('td',{text:(r.startDate?A.fmtDate(r.startDate):'—')+(r.endDate?' → '+A.fmtDate(r.endDate):'')}));
+          tr.appendChild(el('td',{},[r.featured?el('span',{class:'badge amber no-dot',text:'★ Featured'}):el('span',{class:'muted tiny',text:'—'})]));
+          tr.appendChild(el('td',{},[A.statusBadge(r.publicationStatus||'published')]));
+        } else if(coll==='events'){
+          tr.appendChild(el('td',{class:'cell-strong',text:r.title})); tr.appendChild(el('td',{text:r.startDate?A.fmtDate(r.startDate):'—'}));
+          tr.appendChild(el('td',{},[A.statusBadge(r.publicationStatus||'published')]));
+        } else {
+          tr.appendChild(el('td',{class:'cell-strong',text:r.name})); tr.appendChild(el('td',{},[r.available!==false?A.statusBadge('active'):A.statusBadge('inactive')]));
+        }
+        var act=el('td',{},[el('div',{class:'row-actions'},[
+          el('button',{class:'btn ghost sm',title:'Edit',onclick:function(){openEntity(coll,r.id);}},[A.icon('edit')]),
+          el('button',{class:'btn ghost sm',title:'Delete',onclick:function(){
+            A.confirm({title:'Delete?',message:'Delete '+(r.name||r.title)+'?',okText:'Delete'}).then(function(ok){if(ok){S.remove(coll,r.id);S.log('Record deleted','MALL_ADMIN',mall.id,(r.name||r.title)+' deleted.');A.toast('Deleted','ok');render();}});
+          }},[A.icon('trash')])
+        ])]);
+        tr.appendChild(act);tb.appendChild(tr);
+      });
+      t.appendChild(tb);tw.appendChild(t);wrap.appendChild(tw);
+    }
+    render();
+  }
+
+  function openEntity(coll,id){
+    var r=id?S.get(coll,id):null;
+    var isOffer=coll==='offers',isEvent=coll==='events',isFac=coll==='facilities',isStore=coll==='stores';
+    var body=el('div',{class:'form-grid'});
+    body.appendChild(fieldM(isFac?'Facility name *':'Name *','eName',r?(r.name||r.title):''));
+    if(isStore){
+      body.appendChild(fieldM('Category','eCat',r?r.category:''));
+      body.appendChild(imageFieldM('Store logo','eLogo',r?r.logo:''));
+      body.appendChild(fieldM('Floor','eFloor',r?r.floor:''));
+      body.appendChild(fieldM('Location / unit','eLoc',r?r.location:''));
+      body.appendChild(fieldM('Contact','eContact',r?r.contact:''));
+      body.appendChild(fieldM('Phone','ePhone',r?r.phone:''));
+      body.appendChild(textAreaM('Description','eDesc',r?r.description:''));
+      var fs=el('label',{class:'check full'},[el('input',{type:'checkbox',name:'eFeat'}),' Featured store']); if(r&&r.featured)qs('input',fs).checked=true; body.appendChild(fs);
+    } else if(isOffer){
+      body.appendChild(textAreaM('Description','eDesc',r?r.description:''));
+      body.appendChild(fieldM('Start date','eStart',r?r.startDate:''));
+      body.appendChild(fieldM('End date','eEnd',r?r.endDate:''));
+      body.appendChild(imageFieldM('Banner','eBanner',r?r.banner:''));
+      var po=el('div',{class:'field'});po.appendChild(el('label',{text:'Status'}));var ps=el('select',{name:'ePub'});ps.appendChild(el('option',{value:'published',text:'Published'}));ps.appendChild(el('option',{value:'unpublished',text:'Unpublished'}));ps.value=r?(r.publicationStatus||'published'):'published';po.appendChild(ps);body.appendChild(po);
+      var fo=el('label',{class:'check full'},[el('input',{type:'checkbox',name:'eFeat'}),' Featured offer']); if(r&&r.featured)qs('input',fo).checked=true; body.appendChild(fo);
+      // participating stores
+      var stores=S.byMall('stores',mall.id);
+      if(stores.length){
+        var pl=el('div',{class:'field full'});pl.appendChild(el('label',{text:'Participating stores'}));
+        var pb=el('div',{class:'pill-list'}); stores.forEach(function(s){var c=el('label',{class:'pill',style:'cursor:pointer;display:flex;gap:6px;align-items:center'});var cb=el('input',{type:'checkbox'});cb.checked=(r&&r.storeIds||[]).includes(s.id);c.appendChild(cb);c.appendChild(document.createTextNode(s.name));pb.appendChild(c);});pl.appendChild(pb);body.appendChild(pl);
+      }
+    } else if(isEvent){
+      body.appendChild(textAreaM('Description','eDesc',r?r.description:''));
+      body.appendChild(fieldM('Start date','eStart',r?r.startDate:''));
+      body.appendChild(fieldM('End date','eEnd',r?r.endDate:''));
+      body.appendChild(fieldM('Start time','eTime',r?r.startTime:''));
+      body.appendChild(fieldM('Location','eLoc',r?r.location:''));
+      body.appendChild(imageFieldM('Banner','eBanner',r?r.banner:''));
+      var pe=el('div',{class:'field'});pe.appendChild(el('label',{text:'Status'}));var ps2=el('select',{name:'ePub'});ps2.appendChild(el('option',{value:'published',text:'Published'}));ps2.appendChild(el('option',{value:'unpublished',text:'Unpublished'}));ps2.value=r?(r.publicationStatus||'published'):'published';pe.appendChild(ps2);body.appendChild(pe);
+    } else if(isFac){
+      body.appendChild(fieldM('Description / location','eDesc',r?r.description:''));
+      var fa=el('label',{class:'check full'},[el('input',{type:'checkbox',name:'eAvail'}),' Available']); if(!r||r.available!==false)qs('input',fa).checked=true; body.appendChild(fa);
+    }
+    var d=A.modal({title:(r?'Edit ':'Add ')+(isStore?'Store':isOffer?'Offer':isEvent?'Event':'Facility'),body:[body],wide:isStore,footer:[
+      el('button',{class:'btn ghost',text:'Cancel',onclick:function(){d.close();}}),
+      el('button',{class:'btn',text:r?'Save':'Create',onclick:function(){
+        var name=qs('[name=eName]',d.body).value.trim();
+        if(!name){A.toast('Name is required','err');return;}
+        var rec={mallId:mall.id};
+        if(isStore){rec.name=name;rec.category=qs('[name=eCat]',d.body).value;rec.logo=valM('eLogo',d.body);rec.floor=qs('[name=eFloor]',d.body).value;rec.location=qs('[name=eLoc]',d.body).value;rec.contact=qs('[name=eContact]',d.body).value;rec.phone=qs('[name=ePhone]',d.body).value;rec.description=qs('[name=eDesc]',d.body).value;rec.featured=qs('[name=eFeat]',d.body).checked;}
+        if(isOffer){rec.title=name;rec.description=qs('[name=eDesc]',d.body).value;rec.startDate=qs('[name=eStart]',d.body).value;rec.endDate=qs('[name=eEnd]',d.body).value;rec.banner=valM('eBanner',d.body);rec.publicationStatus=qs('[name=ePub]',d.body).value;rec.featured=qs('[name=eFeat]',d.body).checked;
+          var sids=[]; A.qsa('.pill',d.body).forEach(function(p){var cb=qs('input',p); if(cb&&cb.checked){var nm=p.textContent.trim(); var st=S.byMall('stores',mall.id).filter(function(x){return x.name===nm;})[0]; if(st)sids.push(st.id);}}); rec.storeIds=sids;
+        }
+        if(isEvent){rec.title=name;rec.description=qs('[name=eDesc]',d.body).value;rec.startDate=qs('[name=eStart]',d.body).value;rec.endDate=qs('[name=eEnd]',d.body).value;rec.startTime=qs('[name=eTime]',d.body).value;rec.location=qs('[name=eLoc]',d.body).value;rec.banner=valM('eBanner',d.body);rec.publicationStatus=qs('[name=ePub]',d.body).value;}
+        if(isFac){rec.name=name;rec.description=qs('[name=eDesc]',d.body).value;rec.available=qs('[name=eAvail]',d.body).checked;}
+        if(r){S.update(coll,id,rec);}else{S.insert(coll,rec);}
+        S.log((r?'Updated ':'Created ')+coll,'MALL_ADMIN',mall.id,name+'.');A.toast('Saved','ok');d.close();refresh();
+      }})
+    ]});
+  }
+
+  /* ============ GALLERY ============ */
+  routes.gallery=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Mall Gallery','Upload and manage profile images. Stored locally; validate type and size.',[
+      el('button',{class:'btn',text:'＋ Add image',onclick:function(){addGallery();}})
+    ]));
+    var items=S.byMall('galleries',mall.id);
+    if(!items.length){content.appendChild(A.emptyState('No images yet','Add images to showcase your mall.','image'));}
+    else{
+      var grid=el('div',{class:'thumb-grid'});
+      items.forEach(function(g){
+        var card=el('div',{class:'thumb-card'});
+        var im=el('div',{class:'th-img'}); if(g.url)im.appendChild(el('img',{src:g.url,alt:g.description||''})); else im.appendChild(A.icon('image'));
+        card.appendChild(im);
+        card.appendChild(el('div',{class:'th-body'},[el('div',{class:'th-name',text:g.description||'Image'}),g.cover?el('div',{class:'th-desc',text:'★ Cover image'}):null]));
+        var act=el('div',{class:'th-actions'});
+        if(!g.cover)act.appendChild(el('button',{class:'btn ghost sm',text:'Set cover',onclick:function(){S.all('galleries').filter(function(x){return x.mallId===mall.id;}).forEach(function(x){if(x.cover)S.update('galleries',x.id,{cover:false});});S.update('galleries',g.id,{cover:true});S.log('Gallery cover set','MALL_ADMIN',mall.id,'Cover image updated.');A.toast('Cover set','ok');refresh();}}));
+        act.appendChild(el('button',{class:'btn ghost sm',title:'Delete',onclick:function(){A.confirm({title:'Delete image?',message:'Remove this image?',okText:'Delete'}).then(function(ok){if(ok){S.remove('galleries',g.id);A.toast('Deleted','ok');refresh();}});}},[A.icon('trash')]));
+        card.appendChild(act);grid.appendChild(card);
+      });
+      content.appendChild(grid);
+    }
+  };
+  function addGallery(){
+    var d=A.modal({title:'Add gallery image',body:[
+      el('div',{class:'field'},[el('label',{text:'Image'}),(function(){var i=el('input',{type:'file',accept:'image/*',id:'galFile'});return i;})()]),
+      el('div',{class:'field mt-16'},[el('label',{text:'Description'}),(function(){var i=el('input',{id:'galDesc',placeholder:'e.g. Main atrium'});return i;})()]),
+      el('div',{class:'hint mt-8',text:'PNG/JPG/WEBP/GIF, max 700KB.'})
+    ],footer:[
+      el('button',{class:'btn ghost',text:'Cancel',onclick:function(){d.close();}}),
+      el('button',{class:'btn',text:'Add',onclick:function(){
+        var f=qs('#galFile',d.body).files[0]; if(!f){A.toast('Choose an image','err');return;}
+        A.readImage(f).then(function(url){
+          var desc=qs('#galDesc',d.body).value.trim();
+          S.insert('galleries',{mallId:mall.id,url:url,description:desc,cover:S.byMall('galleries',mall.id).length===0});
+          S.log('Gallery image added','MALL_ADMIN',mall.id,desc||'Image added.');A.toast('Image added','ok');d.close();refresh();
+        }).catch(function(e){A.toast(e.message,'err');});
+      }})
+    ]});
+  }
+
+  /* ============ FEEDBACK (own mall) ============ */
+  routes.feedback=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Customer Feedback','Feedback tagged to '+mall.name+'.'));
+    var fbs=S.all('feedback').filter(function(f){return f.mallId===mall.id;}).sort(function(a,b){return new Date(b.submittedAt)-new Date(a.submittedAt);});
+    if(!fbs.length){content.appendChild(A.emptyState('No feedback yet','Feedback for your mall will appear here.','star'));return;}
+    fbs.forEach(function(f){
+      var card=el('div',{class:'card mb-16'});var b=el('div',{class:'card-body'});
+      b.appendChild(el('div',{class:'row spread'},[el('div',{},[el('b',{text:f.name||'Anonymous'}),el('span',{class:'muted small',text:' · '+(f.category||'')+' · '+A.fmtDate(f.submittedAt)})]),el('span',{text:'★'.repeat(f.rating||0)+'☆'.repeat(5-(f.rating||0)),style:'color:var(--amber)'})]));
+      b.appendChild(el('p',{text:f.message||'',style:'margin-top:10px'}));
+      if(f.suggestions)b.appendChild(el('p',{class:'small muted mt-8',text:'Suggestion: '+f.suggestions}));
+      card.appendChild(b);content.appendChild(card);
+    });
+  };
+
+  /* ============ ANALYTICS (own mall) ============ */
+  routes.analytics=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Mall Analytics','Computed from your mall’s prototype data only.'));
+    var stores=S.byMall('stores',mall.id),offers=S.byMall('offers',mall.id),events=S.byMall('events',mall.id),fbs=S.all('feedback').filter(function(f){return f.mallId===mall.id;});
+    content.appendChild(el('div',{class:'stat-grid'},[
+      statCard('Stores',stores.length,'','store','blue'),
+      statCard('Offers Created',offers.length,'','tag','green'),
+      statCard('Upcoming Events',events.filter(function(e){return e.startDate&&new Date(e.startDate)>=new Date();}).length,'','calendar','cyan'),
+      statCard('Feedback Received',fbs.length,'','star','amber')
+    ]));
+    var grid=el('div',{class:'chart-grid'});
+    var c1=el('div',{class:'chart-box'});c1.appendChild(el('h3',{text:'Offers by status'}));c1.appendChild(el('div',{class:'csub',text:'Your offers'}));var c1c=el('div');c1.appendChild(c1c);
+    A.donutChart(c1c,[{label:'Published',value:offers.filter(function(o){return o.publicationStatus==='published';}).length},{label:'Unpublished',value:offers.filter(function(o){return o.publicationStatus!=='published';}).length}],'Offers');grid.appendChild(c1);
+    var c2=el('div',{class:'chart-box'});c2.appendChild(el('h3',{text:'Feedback over time'}));c2.appendChild(el('div',{class:'csub',text:'Last 6 months'}));var c2c=el('div');c2.appendChild(c2c);
+    A.barChart(c2c,lastMonths(6).map(function(mo){return {label:mo.label,value:fbs.filter(function(f){return sameMonth(f.submittedAt,mo.date);}).length};}));grid.appendChild(c2);
+    content.appendChild(grid);
+    content.appendChild(el('div',{class:'notice info mt-24'},[el('span',{class:'ni'},[A.icon('info')]),el('div',{text:'No visitor, revenue or engagement tracking is collected in this prototype. Charts show only locally saved records.'})]));
+  };
+
+  /* ============ SETTINGS (account) ============ */
+  routes.settings=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Account Settings','Your administrator account and prototype data.'));
+    var card=el('div',{class:'card mb-24'});var b=el('div',{class:'card-body'});
+    b.appendChild(el('dl',{class:'kv'},[
+      el('dt',{text:'Name'}),el('dd',{text:sess.name}),
+      el('dt',{text:'Email'}),el('dd',{text:sess.email}),
+      el('dt',{text:'Role'}),el('dd',{},[el('span',{class:'pill',text:'MALL_ADMIN'})]),
+      el('dt',{text:'Assigned mall'}),el('dd',{text:mall.name})
+    ]));
+    b.appendChild(el('div',{class:'notice warn mt-16'},[el('span',{class:'ni'},[A.icon('lock')]),el('div',{text:'This is a frontend-only demo account. Credentials are stored in your browser and are not secure. Contact MallBuddy to change account details.'})]));
+    card.appendChild(b);content.appendChild(card);
+    var dcard=el('div',{class:'card'});var db=el('div',{class:'card-body'});
+    db.appendChild(el('h3',{text:'Prototype data',style:'margin-bottom:8px'}));
+    db.appendChild(el('p',{class:'small muted mb-16',text:'All changes are saved in this browser only. They are not shared with other visitors.'}));
+    db.appendChild(el('button',{class:'btn ghost',text:'Export my mall data',onclick:function(){
+      var out={mall:mall,stores:S.byMall('stores',mall.id),offers:S.byMall('offers',mall.id),events:S.byMall('events',mall.id),facilities:S.byMall('facilities',mall.id),galleries:S.byMall('galleries',mall.id)};
+      A.download(mall.slug+'-data.json',JSON.stringify(out,null,2));
+    }}));
+    dcard.appendChild(db);content.appendChild(dcard);
+  };
+
+  /* ============ field builders ============ */
+  function textInput(label,name,value,type){var f=el('div',{class:'field'});f.appendChild(el('label',{text:label}));var i=el('input',{name:name,type:type||'text',value:value||''});f.appendChild(i);f.appendChild(el('span',{class:'err',text:'Invalid.'}));return f;}
+  function textArea(label,name,value){var f=el('div',{class:'field full'});f.appendChild(el('label',{text:label}));var i=el('textarea',{name:name,rows:'3'});i.value=value||'';f.appendChild(i);return f;}
+  function imageField(label,name,value){
+    var f=el('div',{class:'field full'});f.appendChild(el('label',{text:label}));
+    var row=el('div',{class:'row'});var box=el('div',{style:'width:100px;height:70px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;flex:none'});
+    if(value)box.appendChild(el('img',{src:value,alt:'',style:'width:100%;height:100%;object-fit:cover'}));else box.appendChild(A.icon('image'));
+    row.appendChild(box);
+    var inp=el('input',{type:'file',accept:'image/*',name:name+'_file'});
+    var hidden=el('input',{type:'hidden',name:name+'_val'});hidden.value=value||'';
+    var right=el('div',{style:'flex:1'});right.appendChild(inp);right.appendChild(el('div',{class:'hint',text:'Max 700KB.'}));
+    var clr=el('button',{type:'button',class:'btn-link danger',text:'Remove',style:'display:'+(value?'inline':'none'),onclick:function(){hidden.value='';box.innerHTML='';box.appendChild(A.icon('image'));clr.style.display='none';}});right.appendChild(clr);
+    row.appendChild(right);f.appendChild(row);
+    inp.addEventListener('change',function(){if(inp.files[0])A.readImage(inp.files[0]).then(function(u){hidden.value=u;box.innerHTML='';box.appendChild(el('img',{src:u,alt:'',style:'width:100%;height:100%;object-fit:cover'}));clr.style.display='inline';}).catch(function(e){A.toast(e.message,'err');});});
+    return f;
+  }
+  function val(name){var h=qs('[name="'+name+'_val"]');if(h)return h.value;var i=qs('[name="'+name+'"]');return i?i.value:'';}
+  function fieldM(label,name,value){var f=el('div',{class:'field'});f.appendChild(el('label',{text:label}));f.appendChild(el('input',{name:name,value:value||''}));return f;}
+  function textAreaM(label,name,value){var f=el('div',{class:'field full'});f.appendChild(el('label',{text:label}));var i=el('textarea',{name:name,rows:'2'});i.value=value||'';f.appendChild(i);return f;}
+  function imageFieldM(label,name,value){
+    var f=el('div',{class:'field full'});f.appendChild(el('label',{text:label}));
+    var inp=el('input',{type:'file',accept:'image/*'});var hidden=el('input',{type:'hidden',name:name+'_val'});hidden.value=value||'';
+    var box=el('div',{style:'width:100px;height:60px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden'});
+    if(value)box.appendChild(el('img',{src:value,alt:'',style:'width:100%;height:100%;object-fit:cover'}));
+    var row=el('div',{class:'row'});row.appendChild(box);row.appendChild(inp);f.appendChild(row);
+    inp.addEventListener('change',function(){if(inp.files[0])A.readImage(inp.files[0]).then(function(u){hidden.value=u;box.innerHTML='';box.appendChild(el('img',{src:u,alt:'',style:'width:100%;height:100%;object-fit:cover'}));}).catch(function(e){A.toast(e.message,'err');});});
+    return f;
+  }
+  function valM(name,root){var h=qs('[name="'+name+'_val"]',root);return h?h.value:'';}
+
+  /* date utils */
+  function lastMonths(n){var arr=[],d=new Date();d.setDate(1);for(var i=n-1;i>=0;i--){var m=new Date(d.getFullYear(),d.getMonth()-i,1);arr.push({date:m,label:m.toLocaleDateString(undefined,{month:'short'})});}return arr;}
+  function sameMonth(iso,date){if(!iso)return false;var d=new Date(iso);return d.getFullYear()===date.getFullYear()&&d.getMonth()===date.getMonth();}
+
+  route(location.hash.slice(1)||'dashboard');
+})();
+</script>
+</body>
+</html>

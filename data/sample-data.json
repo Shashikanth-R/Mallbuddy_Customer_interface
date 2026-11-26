@@ -1,0 +1,67 @@
+{
+  "_note": "Sample/reference data for the MallBuddy admin prototype. The live prototype seeds this structure into localStorage on first run. This file is provided for import via Super Admin > Account Settings > Import data, and as documentation of the data model. All records are demo data.",
+  "_version": 1,
+  "superAdmins": [
+    { "id": "super_001", "name": "MallBuddy Super Admin", "email": "super@mallbuddy.local", "username": "superadmin", "role": "SUPER_ADMIN", "status": "active", "createdAt": "" }
+  ],
+  "mallAdmins": [
+    { "id": "admin_001", "name": "Elements Demo Admin", "email": "admin@elements.local", "username": "elementsadmin", "role": "MALL_ADMIN", "mallId": "mall_elements", "status": "active", "lastLogin": null, "createdAt": "" }
+  ],
+  "malls": [
+    {
+      "id": "mall_elements", "name": "Elements Mall", "slug": "elements-mall",
+      "description": "A demonstration mall for trying the live MallBuddy assistant. Not a contracted partner.",
+      "category": "Shopping & Entertainment", "logo": "", "coverImage": "", "bannerImage": "", "gallery": [],
+      "address": "", "city": "Demonstration", "state": "", "country": "India", "postalCode": "",
+      "mapUrl": "", "website": "", "contactEmail": "", "contactPhone": "", "operatingHours": "10:00 AM – 10:00 PM",
+      "partnershipStatus": "demo", "partnershipStart": "", "partnershipExpiry": "", "plan": "Demo",
+      "agreementStatus": "demo", "internalNotes": "", "featured": false, "publicationStatus": "published",
+      "brandPrimary": "#2563eb", "brandSecondary": "#06b6d4",
+      "social": { "twitter": "", "instagram": "", "linkedin": "", "facebook": "" },
+      "isDemo": true, "createdAt": "", "updatedAt": ""
+    }
+  ],
+  "stores": [
+    { "id": "store_001", "mallId": "mall_elements", "name": "Demo Fashion Store", "category": "Fashion", "description": "Sample store for demonstration.", "logo": "", "floor": "Level 1", "location": "Unit 101", "contact": "", "phone": "", "featured": false, "createdAt": "" }
+  ],
+  "offers": [
+    { "id": "offer_001", "mallId": "mall_elements", "title": "Sample Offer", "description": "Demonstration offer.", "banner": "", "startDate": "", "endDate": "", "storeIds": [], "featured": false, "publicationStatus": "published", "createdAt": "" }
+  ],
+  "events": [
+    { "id": "event_001", "mallId": "mall_elements", "title": "Sample Event", "description": "Demonstration event.", "banner": "", "startDate": "", "startTime": "", "endDate": "", "location": "", "publicationStatus": "published", "createdAt": "" }
+  ],
+  "facilities": [
+    { "id": "fac_001", "mallId": "mall_elements", "name": "Restrooms", "available": true, "description": "All levels" },
+    { "id": "fac_002", "mallId": "mall_elements", "name": "Customer Service", "available": true, "description": "Ground floor" },
+    { "id": "fac_003", "mallId": "mall_elements", "name": "Food Court", "available": true, "description": "Level 3" }
+  ],
+  "galleries": [],
+  "partnerships": [
+    { "id": "part_001", "mallName": "Phoenix Marketcity Bengaluru", "contactPerson": "Demo Contact", "email": "contact@phoenixdemo.local", "phone": "", "location": "Bengaluru, Karnataka", "website": "", "message": "Interested in partnering with MallBuddy.", "status": "new", "internalNotes": "", "submittedAt": "" }
+  ],
+  "feedback": [
+    { "id": "fb_001", "mallId": null, "name": "Demo Visitor", "email": "", "category": "Website Experience", "rating": 5, "message": "Great experience overall.", "suggestions": "", "status": "new", "internalNotes": "", "submittedAt": "" }
+  ],
+  "enquiries": [
+    { "id": "enq_001", "name": "Demo Visitor", "email": "visitor@demo.local", "phone": "", "subject": "Question about malls", "message": "How do I list my mall?", "status": "new", "submittedAt": "" }
+  ],
+  "website": {
+    "hero": { "heading": "Every mall has a story. Make every visit smarter.", "description": "Discover a smarter way to explore shopping malls.", "ctaText": "Explore the Platform", "ctaLink": "#platform", "image": "" },
+    "about": { "heading": "Making malls easier to navigate", "body": "MallBuddy is an AI-enabled platform.", "mission": "Help every visitor find what they need, faster.", "vision": "A more connected mall experience for everyone." },
+    "explore": { "heading": "Explore Malls", "description": "Malls available in MallBuddy." },
+    "partnership": { "heading": "Partner with MallBuddy", "cta": "Partner With Us", "benefits": ["Connect visitors and retailers", "Improve discovery inside the mall", "Digital engagement for your mall"] },
+    "footer": { "description": "Navigate. Discover. Shop.", "email": "kanthrshashi@gmail.com", "phone": "", "social": { "twitter": "", "instagram": "", "linkedin": "", "facebook": "" } },
+    "sections": [
+      { "id": "hero", "label": "Hero", "enabled": true },
+      { "id": "platform", "label": "Platform Capabilities", "enabled": true },
+      { "id": "explore", "label": "Explore Malls", "enabled": true },
+      { "id": "how", "label": "How It Works", "enabled": true },
+      { "id": "why", "label": "Why MallBuddy", "enabled": true },
+      { "id": "cta", "label": "Call To Action", "enabled": true }
+    ],
+    "featuredMallIds": [],
+    "updatedAt": ""
+  },
+  "activityLogs": [],
+  "settings": { "platformName": "MallBuddy", "supportEmail": "kanthrshashi@gmail.com", "sessionTimeoutMin": 30, "demoMode": true }
+}

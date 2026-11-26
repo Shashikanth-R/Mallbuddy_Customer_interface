@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · MallBuddy Super Admin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+(function(){
+  'use strict';
+  var A=window.MBApp, S=window.MBStore, el=A.el, qs=A.qs;
+  var sess=A.requireRole('SUPER_ADMIN'); if(!sess)return;
+
+  var NAV=[
+    {id:'overview',label:'Overview',icon:'grid',group:'Platform'},
+    {id:'malls',label:'Mall Management',icon:'mall'},
+    {id:'partners',label:'Partnership Management',icon:'handshake'},
+    {id:'users',label:'Mall Administrators',icon:'users'},
+    {id:'stores',label:'Store Management',icon:'store',group:'Content'},
+    {id:'offers',label:'Offers & Promotions',icon:'tag'},
+    {id:'events',label:'Events',icon:'calendar'},
+    {id:'facilities',label:'Facilities',icon:'facility'},
+    {id:'content',label:'Homepage & Website',icon:'home',group:'Website'},
+    {id:'feedback',label:'Feedback Management',icon:'star'},
+    {id:'enquiries',label:'Contact Enquiries',icon:'mail'},
+    {id:'analytics',label:'Analytics',icon:'chart',group:'Insights'},
+    {id:'logs',label:'Activity Logs',icon:'log'},
+    {id:'settings',label:'Account Settings',icon:'settings',group:'System'}
+  ];
+  var shell=A.buildShell({role:'SUPER_ADMIN',brand:'MallBuddy',crumb:'Overview',nav:NAV,user:sess,onNav:function(id){location.hash=id;}});
+  var content=shell.content;
+
+  /* ============ ROUTER ============ */
+  var routes={};
+  function baseId(){ return (location.hash.slice(1)||'overview').split('/')[0]; }
+  function route(id){ (routes[id]||routes.overview)(); }
+  window.addEventListener('hashchange',function(){ var id=baseId(); if(!routes[id])id='overview'; route(id); });
+
+  /* ---------- helpers ---------- */
+  function pageHead(title,sub,actions){
+    var h=el('div',{class:'page-head'},[
+      el('div',{},[el('h1',{text:title}), sub?el('p',{text:sub}):null]),
+      actions?el('div',{class:'page-actions'},actions):null
+    ]);
+    return h;
+  }
+  function statCard(label,value,sub,ico,color){
+    return el('div',{class:'stat '+(color||'blue')},[
+      el('div',{class:'label'},[el('span',{class:'dot-ico'},[A.icon(ico)]),label]),
+      el('div',{class:'value',text:value}),
+      sub?el('div',{class:'sub',text:sub}):null
+    ]);
+  }
+  function mallThumb(m){
+    if(m.logo) return el('img',{class:'thumb',src:m.logo,alt:m.name});
+    return el('span',{class:'thumb',text:(m.name||'?')[0]});
+  }
+  function mallRoute(m){ return '../mall/mall-profile.html#/mall/'+m.slug; }
+  function publicUrl(m){
+    var base=location.href.split('/admin/')[0];
+    return base+'/mall/mall-profile.html#/mall/'+m.slug;
+  }
+  function refresh(){ route(baseId()); }
+
+  /* ============ OVERVIEW ============ */
+  routes.overview=function(){
+    A.clear(content);
+    var malls=S.all('malls'), stores=S.all('stores'), offers=S.all('offers'),
+        events=S.all('events'), fbs=S.all('feedback'), parts=S.all('partnerships'),
+        admins=S.all('mallAdmins'), enqs=S.all('enquiries');
+    var active=malls.filter(function(m){return m.partnershipStatus==='active';}).length;
+    var pending=parts.filter(function(p){return p.status==='new'||p.status==='pending';}).length;
+    var inactive=malls.filter(function(m){return m.partnershipStatus==='inactive';}).length;
+    var published=malls.filter(function(m){return m.publicationStatus==='published';}).length;
+    var activeOffers=offers.filter(function(o){return o.publicationStatus==='published';}).length;
+    var upcoming=events.filter(function(e){return e.publicationStatus==='published'&&e.startDate&&new Date(e.startDate)>=new Date();}).length;
+
+    content.appendChild(pageHead('Overview','Platform-wide snapshot. All values are computed from prototype data.',[
+      el('button',{class:'btn',text:'＋ Add New Mall',onclick:function(){location.hash='mall-new';}})
+    ]));
+    content.appendChild(el('div',{class:'notice info'},[el('span',{class:'ni'},[A.icon('info')]),el('div',{html:'<b>Prototype data.</b> These numbers reflect sample + locally saved data in <b>this browser only</b>. They are not live platform metrics and are not shared with other visitors.'})]));
+    content.appendChild(el('div',{class:'stat-grid'},[
+      statCard('Total Malls',malls.length,'Registered malls','mall','blue'),
+      statCard('Active Partners',active,'Active partnerships','handshake','green'),
+      statCard('Pending',pending,'Partnership enquiries','clock','amber'),
+      statCard('Inactive',inactive,'Inactive malls','mall','red'),
+      statCard('Published',published,'Live on Explore','eye','cyan'),
+      statCard('Mall Admins',admins.length,'Administrator accounts','users','blue'),
+      statCard('Stores',stores.length,'Across all malls','store','green'),
+      statCard('Active Offers',activeOffers,'Published offers','tag','amber'),
+      statCard('Upcoming Events',upcoming,'Published & future','calendar','cyan'),
+      statCard('Feedback',fbs.length,'Total submissions','star','blue'),
+      statCard('Pending Enquiries',enqs.filter(function(e){return e.status==='new';}).length,'New contact messages','mail','red')
+    ]));
+
+    var grid=el('div',{class:'chart-grid'});
+    var c1=el('div',{class:'chart-box'}); c1.appendChild(el('h3',{text:'Mall onboarding trend'})); c1.appendChild(el('div',{class:'csub',text:'Malls created per month (last 6 months)'}));
+    var trend=lastMonths(6).map(function(mo){ return {label:mo.label, value:malls.filter(function(m){return sameMonth(m.createdAt,mo.date);}).length}; });
+    var c1c=el('div'); c1.appendChild(c1c); A.barChart(c1c,trend);
+    grid.appendChild(c1);
+
+    var c2=el('div',{class:'chart-box'}); c2.appendChild(el('h3',{text:'Partnership status'})); c2.appendChild(el('div',{class:'csub',text:'Current malls by status'}));
+    var c2c=el('div'); c2.appendChild(c2c);
+    A.donutChart(c2c,[
+      {label:'Active',value:active},
+      {label:'Pending',value:malls.filter(function(m){return m.partnershipStatus==='pending';}).length},
+      {label:'Inactive',value:inactive},
+      {label:'Demo',value:malls.filter(function(m){return m.partnershipStatus==='demo';}).length}
+    ],'Malls');
+    grid.appendChild(c2);
+    content.appendChild(grid);
+
+    // recent activity
+    var card=el('div',{class:'card'}); var head=el('div',{class:'card-head'},[el('h3',{text:'Recent activity'}),el('button',{class:'btn-link',text:'View all →',onclick:function(){location.hash='logs';}})]);
+    var body=el('div',{class:'card-body'});
+    var logs=S.all('activityLogs').slice().sort(function(a,b){return new Date(b.timestamp)-new Date(a.timestamp);}).slice(0,8);
+    if(!logs.length) body.appendChild(A.emptyState('No activity yet','Actions you take will appear here.','log'));
+    else { var tl=el('div',{class:'timeline'}); logs.forEach(function(l){ tl.appendChild(el('div',{class:'tl-item'},[
+      el('div',{class:'tl-ico'},[A.icon('log')]),
+      el('div',{class:'tl-body'},[el('b',{text:l.action}),l.description?el('p',{text:l.description}):null]),
+      el('div',{class:'tl-time',text:A.timeAgo(l.timestamp)})
+    ])); }); body.appendChild(tl); }
+    card.appendChild(head); card.appendChild(body); content.appendChild(card);
+  };
+
+  /* ============ MALLS LIST ============ */
+  routes.malls=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Mall Management','Onboard, publish and manage every partnered mall.',[
+      el('button',{class:'btn',text:'＋ Add New Mall',onclick:function(){location.hash='mall-new';}})
+    ]));
+    var wrap=el('div'); content.appendChild(wrap);
+    drawMallTable(wrap);
+  };
+  function drawMallTable(wrap){
+    A.clear(wrap);
+    var malls=S.all('malls');
+    var toolbar=el('div',{class:'toolbar'},[
+      el('div',{class:'search'},[el('span',{class:'si'},[A.icon('search')]),el('input',{type:'search',placeholder:'Search malls…',id:'mallSearch'})]),
+      el('select',{id:'statusFilter'},[el('option',{value:'',text:'All statuses'}),el('option',{value:'published',text:'Published'}),el('option',{value:'unpublished',text:'Unpublished'}),el('option',{value:'archived',text:'Archived'})]),
+      el('div',{class:'spacer'}),
+      el('button',{class:'btn ghost sm',text:'Export',onclick:function(){A.download('malls.json',JSON.stringify(malls,null,2));}})
+    ]);
+    wrap.appendChild(toolbar);
+    var tableWrap=el('div',{class:'table-wrap'});
+    var table=el('table',{class:'data'});
+    table.appendChild(el('thead',{},[el('tr',{},[
+      el('th',{text:'Mall'}),el('th',{text:'Location'}),el('th',{text:'Partnership'}),el('th',{text:'Publication'}),el('th',{text:'Featured'}),el('th',{text:'Stores'}),el('th',{class:'text-right',text:'Actions'})
+    ])]));
+    var tbody=el('tbody',{id:'mallRows'});
+    table.appendChild(tbody); tableWrap.appendChild(table); wrap.appendChild(tableWrap);
+    function render(){
+      var q=(qs('#mallSearch').value||'').toLowerCase();
+      var sf=qs('#statusFilter').value;
+      A.clear(tbody);
+      var list=malls.filter(function(m){
+        return (!q|| (m.name+' '+m.city).toLowerCase().includes(q)) && (!sf|| m.publicationStatus===sf);
+      });
+      if(!list.length){ var tr=el('tr'); var td=el('td',{colspan:'7'}); td.appendChild(A.emptyState('No malls found','Try adjusting your search or add a new mall.','mall')); tr.appendChild(td); tbody.appendChild(tr); return; }
+      list.forEach(function(m){
+        var tr=el('tr');
+        tr.appendChild(el('td',{},[el('div',{class:'mall-cell'},[mallThumb(m),el('div',{},[el('div',{class:'cell-strong',text:m.name}),el('div',{class:'cell-sub mono',text:'#/mall/'+m.slug})])])]));
+        tr.appendChild(el('td',{},[el('div',{text:m.city||'—'}),el('div',{class:'cell-sub',text:m.state||''})]));
+        tr.appendChild(el('td',{},[A.statusBadge(m.partnershipStatus)]));
+        tr.appendChild(el('td',{},[A.statusBadge(m.publicationStatus)]));
+        tr.appendChild(el('td',{},[m.featured?el('span',{class:'badge amber no-dot',text:'★ Featured'}):el('span',{class:'muted tiny',text:'—'})]));
+        tr.appendChild(el('td',{text:S.byMall('stores',m.id).length}));
+        var act=el('td',{},[el('div',{class:'row-actions'},[
+          el('button',{class:'btn ghost sm',title:'View profile',onclick:function(){window.open(mallRoute(m),'_blank');}}, [A.icon('eye')]),
+          el('button',{class:'btn ghost sm',title:'Edit',onclick:function(){location.hash='mall-edit/'+m.id;}},[A.icon('edit')]),
+          el('button',{class:'btn ghost sm',title:m.publicationStatus==='published'?'Unpublish':'Publish',onclick:function(){togglePublish(m);}},[A.icon(m.publicationStatus==='published'?'x':'check')]),
+          el('button',{class:'btn ghost sm',title:m.publicationStatus==='archived'?'Restore':'Archive',onclick:function(){archiveMall(m);}},[A.icon(m.publicationStatus==='archived'?'refresh':'log')]),
+          el('button',{class:'btn ghost sm',title:'Delete',onclick:function(){delMall(m);}},[A.icon('trash')])
+        ])]);
+        tr.appendChild(act); tbody.appendChild(tr);
+      });
+    }
+    qs('#mallSearch').addEventListener('input',render);
+    qs('#statusFilter').addEventListener('change',render);
+    render();
+  }
+  function togglePublish(m){
+    var next=m.publicationStatus==='published'?'unpublished':'published';
+    S.update('malls',m.id,{publicationStatus:next});
+    S.log(next==='published'?'Mall published':'Mall unpublished','SUPER_ADMIN',m.id,m.name+' '+next+'.');
+    A.toast(m.name+' '+next,'ok'); refresh();
+  }
+  function archiveMall(m){
+    var archived=m.publicationStatus==='archived';
+    A.confirm({title:(archived?'Restore ':'Archive ')+m.name+'?',message:archived?'Restore this mall as unpublished?':'Archive this mall and hide its public profile? You can restore it later.',okText:archived?'Restore':'Archive',danger:!archived}).then(function(ok){
+      if(!ok)return;
+      var status=archived?'unpublished':'archived';
+      S.update('malls',m.id,{publicationStatus:status});
+      S.log(archived?'Mall restored':'Mall archived','SUPER_ADMIN',m.id,m.name+' '+status+'.');
+      A.toast(archived?'Mall restored':'Mall archived','ok'); refresh();
+    });
+  }
+  function delMall(m){
+    A.confirm({title:'Delete '+m.name+'?',message:'This removes the mall and its stores, offers, events, facilities and gallery from this browser. Consider archiving instead. This cannot be undone.',okText:'Delete mall'}).then(function(ok){
+      if(!ok)return;
+      S.remove('malls',m.id);
+      ['stores','offers','events','facilities','galleries','feedback'].forEach(function(c){ S.all(c).filter(function(r){return r.mallId===m.id;}).forEach(function(r){S.remove(c,r.id);}); });
+      S.all('mallAdmins').filter(function(a){return a.mallId===m.id;}).forEach(function(a){S.remove('mallAdmins',a.id);});
+      S.log('Mall deleted','SUPER_ADMIN',m.id,m.name+' deleted.'); A.toast('Mall deleted','ok'); refresh();
+    });
+  }
+
+  /* ============ MALL CREATE / EDIT (ONBOARDING) ============ */
+  routes['mall-new']=function(){ renderMallForm(null); };
+  routes['mall-edit']=function(){ var id=(location.hash.split('/')[1]); renderMallForm(id); };
+  function renderMallForm(id){
+    A.clear(content);
+    var existing=id?S.get('malls',id):null;
+    if(id&&!existing){ content.appendChild(A.emptyState('Mall not found','It may have been deleted.','mall')); return; }
+    var isEdit=!!existing;
+    content.appendChild(pageHead(isEdit?'Edit Mall':'Add New Mall', isEdit?'Update mall information and settings.':'Onboard a new mall and optionally create its administrator account.',[
+      el('button',{class:'btn ghost',text:'← Back',onclick:function(){location.hash='malls';}})
+    ]));
+
+    var form=el('form',{id:'mallForm',novalidate:'',autocomplete:'off'});
+
+    /* --- General info --- */
+    form.appendChild(formSection('General Information','Basic details shown on the public mall profile.',[
+      field('Mall name *','name',existing?existing.name:'','text','e.g. Phoenix Marketcity Bengaluru'),
+      field('Category','category',existing?existing.category:'','select',null,[['Shopping & Entertainment','Shopping & Entertainment'],['Luxury','Luxury'],['Outlet','Outlet'],['Community','Community'],['Mixed Use','Mixed Use']]),
+      textareaField('Description','description',existing?existing.description:'','Short description for the public profile.'),
+      field('City *','city',existing?existing.city:'','text','Bengaluru'),
+      field('State','state',existing?existing.state:'','text','Karnataka'),
+      field('Country','country',existing?existing.country:'India','text','India'),
+      field('Postal code','postalCode',existing?existing.postalCode:'','text',''),
+      field('Full address','address',existing?existing.address:'','text',''),
+      field('Google Maps URL','mapUrl',existing?existing.mapUrl:'','url','https://maps.google.com/…'),
+      field('Official website','website',existing?existing.website:'','url','https://…'),
+      field('Contact email','contactEmail',existing?existing.contactEmail:'','email',''),
+      field('Contact phone','contactPhone',existing?existing.contactPhone:'','tel',''),
+      field('Operating hours','operatingHours',existing?existing.operatingHours:'','text','10:00 AM – 10:00 PM')
+    ]));
+
+    /* --- Partnership --- */
+    form.appendChild(formSection('Partnership Information','Controlled by the Super Admin.',[
+      selectField('Partnership status','partnershipStatus',existing?existing.partnershipStatus:'pending',[['pending','Pending'],['active','Active'],['inactive','Inactive'],['expired','Expired'],['demo','Demo']]),
+      field('Partnership start date','partnershipStart',existing?existing.partnershipStart:'','date',''),
+      field('Partnership expiry date','partnershipExpiry',existing?existing.partnershipExpiry:'','date',''),
+      selectField('Plan','plan',existing?existing.plan:'Standard',[['Standard','Standard'],['Premium','Premium'],['Enterprise','Enterprise'],['Demo','Demo']]),
+      selectField('Agreement status','agreementStatus',existing?existing.agreementStatus:'pending',[['pending','Pending'],['signed','Signed'],['draft','Draft'],['demo','Demo']]),
+      textareaField('Internal partnership notes','internalNotes',existing?existing.internalNotes:'','Private notes — never shown publicly.'),
+      toggleField('Featured mall','featured',existing?existing.featured:false,'Show in homepage featured malls.'),
+      selectField('Publication status','publicationStatus',existing?existing.publicationStatus:'unpublished',[['unpublished','Unpublished'],['published','Published']])
+    ]));
+
+    /* --- Branding --- */
+    form.appendChild(formSection('Mall Branding','Images and colours for the public profile.',[
+      imageField('Mall logo','logo',existing?existing.logo:''),
+      imageField('Cover image','coverImage',existing?existing.coverImage:''),
+      imageField('Banner image','bannerImage',existing?existing.bannerImage:''),
+      colorField('Primary brand colour','brandPrimary',existing?existing.brandPrimary:'#2563eb'),
+      colorField('Secondary brand colour','brandSecondary',existing?existing.brandSecondary:'#06b6d4')
+    ]));
+
+    /* --- Slug / URL --- */
+    var slugBlock=el('div',{class:'form-section'});
+    slugBlock.appendChild(el('h3',{text:'Public URL'}));
+    slugBlock.appendChild(el('div',{class:'sec-sub',text:'Auto-generated from the mall name. Must be unique.'}));
+    var slugField=field('URL slug *','slug',existing?existing.slug:'','text','phoenix-marketcity-bengaluru');
+    slugBlock.appendChild(slugField);
+    var urlPrev=el('div',{class:'notice info mt-8'},[el('span',{class:'ni'},[A.icon('link')]),el('div',{id:'urlPrevText',text:''})]);
+    slugBlock.appendChild(urlPrev);
+    var urlRow=el('div',{class:'row mt-8'},[
+      el('button',{type:'button',class:'btn ghost sm',text:'Copy URL',onclick:function(){A.copyText(qs('#urlPrevText').textContent);}}),
+      el('button',{type:'button',class:'btn ghost sm',text:'Preview profile',onclick:function(){ var slug=qs('[name=slug]',form).value; if(slug) window.open('../mall/mall-profile.html#/mall/'+slug,'_blank'); }})
+    ]);
+    slugBlock.appendChild(urlRow);
+    var slugErr=el('div',{class:'err',text:''});
+    slugField.appendChild(slugErr);
+    form.appendChild(slugBlock);
+
+    /* --- Mall admin account (create only) --- */
+    var adminSection=null;
+    if(!isEdit){
+      adminSection=el('div',{class:'form-section'});
+      adminSection.appendChild(el('h3',{text:'Create Mall Administrator Account'}));
+      adminSection.appendChild(el('div',{class:'sec-sub',text:'Optional. The assigned mall is set automatically to the mall being created.'}));
+      var aGrid=el('div',{class:'form-grid'});
+      aGrid.appendChild(field('Administrator full name *','aName','','text','Full name'));
+      aGrid.appendChild(field('Work email *','aEmail','','email','admin@mall.com'));
+      aGrid.appendChild(field('Username *','aUsername','','text','malladmin'));
+      aGrid.appendChild(field('Temporary password *','aPassword','','password',''));
+      aGrid.appendChild(field('Confirm password *','aPassword2','','password',''));
+      aGrid.appendChild(field('Contact number','aPhone','','tel',''));
+      aGrid.appendChild(selectField('Account status','aStatus','active',[['active','Active'],['inactive','Inactive']]));
+      aGrid.appendChild(el('div',{class:'field full'},[el('label',{text:'Assigned mall'}),el('input',{value:'(this mall)',disabled:''}),el('span',{class:'hint',text:'Automatically assigned to the mall you are creating.'})]));
+      adminSection.appendChild(aGrid);
+      form.appendChild(adminSection);
+    }
+
+    /* --- footer actions --- */
+    var actions=el('div',{class:'row spread mt-24'},[
+      el('button',{type:'button',class:'btn ghost',text:'Cancel',onclick:function(){location.hash='malls';}}),
+      el('div',{class:'row'},[
+        el('button',{type:'button',class:'btn ghost',text:'Save as draft',onclick:function(){save(false);}}),
+        el('button',{type:'submit',class:'btn',text:isEdit?'Save changes':'Create mall'})
+      ])
+    ]);
+    form.appendChild(actions);
+    content.appendChild(form);
+
+    // live slug + url preview
+    var nameInput=qs('[name=name]',form), slugInput=qs('[name=slug]',form);
+    nameInput.addEventListener('input',function(){
+      if(!isEdit || !slugInput.dataset.touched){ slugInput.value=S.slugify(nameInput.value); updateUrlPrev(); }
+    });
+    slugInput.addEventListener('input',function(){ slugInput.dataset.touched='1'; updateUrlPrev(); });
+    function updateUrlPrev(){
+      var slug=slugInput.value||'your-mall';
+      var base=location.href.split('/admin/')[0];
+      qs('#urlPrevText').textContent=base+'/mall/mall-profile.html#/mall/'+slug;
+    }
+    updateUrlPrev();
+
+    form.addEventListener('submit',function(e){ e.preventDefault(); save(true); });
+
+    function save(publish){
+      // validate
+      var ok=true; A.qsa('.field',form).forEach(function(f){ f.classList.remove('invalid'); });
+      ['name','city','slug'].forEach(function(n){
+        var inp=qs('[name='+n+']',form); if(!inp||!inp.value.trim()){ markInvalid(inp); ok=false; }
+      });
+      // slug uniqueness
+      var slug=slugInput.value.trim();
+      if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){ slugErr.textContent='Use lowercase letters, numbers and single hyphens only.'; slugInput.closest('.field').classList.add('invalid'); ok=false; }
+      var dup=S.all('malls').some(function(m){return m.slug===slug&&m.id!==id;});
+      if(dup){ slugErr.textContent='This slug is already in use.'; slugInput.closest('.field').classList.add('invalid'); ok=false; }
+      else slugErr.textContent='';
+      // email validation
+      var emailInp=qs('[name=contactEmail]',form);
+      if(emailInp&&emailInp.value&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInp.value)){ markInvalid(emailInp); ok=false; }
+      var adminValues=null;
+      if(!isEdit && adminSection){
+        var aName=val('aName').trim(),aEmail=val('aEmail').trim(),aUser=val('aUsername').trim(),aPw=val('aPassword'),aPw2=val('aPassword2');
+        var hasAdmin=[aName,aEmail,aUser,aPw,aPw2].some(Boolean);
+        if(hasAdmin){
+          [['aName',aName],['aEmail',aEmail],['aUsername',aUser],['aPassword',aPw],['aPassword2',aPw2]].forEach(function(p){
+            if(!p[1].trim()){markInvalid(qs('[name='+p[0]+']',form));ok=false;}
+          });
+          if(aPw!==aPw2){markInvalid(qs('[name=aPassword2]',form));A.toast('Passwords do not match','err');ok=false;}
+          if(aEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(aEmail)){markInvalid(qs('[name=aEmail]',form));ok=false;}
+          if(S.all('mallAdmins').some(function(a){return a.username===aUser||a.email.toLowerCase()===aEmail.toLowerCase();})){
+            markInvalid(qs('[name=aUsername]',form));markInvalid(qs('[name=aEmail]',form));A.toast('Admin username/email already exists','err');ok=false;
+          }
+          adminValues={name:aName,email:aEmail,username:aUser,password:aPw,status:val('aStatus')};
+        }
+      }
+      if(!ok){ A.toast('Please fix the highlighted fields','err'); return; }
+
+      var data={
+        name:val('name'),slug:slug,category:val('category'),description:val('description'),
+        city:val('city'),state:val('state'),country:val('country'),postalCode:val('postalCode'),
+        address:val('address'),mapUrl:val('mapUrl'),website:val('website'),
+        contactEmail:val('contactEmail'),contactPhone:val('contactPhone'),operatingHours:val('operatingHours'),
+        partnershipStatus:val('partnershipStatus'),partnershipStart:val('partnershipStart'),partnershipExpiry:val('partnershipExpiry'),
+        plan:val('plan'),agreementStatus:val('agreementStatus'),internalNotes:val('internalNotes'),
+        featured:checked('featured'),publicationStatus:publish?val('publicationStatus'):(existing?existing.publicationStatus:'unpublished'),
+        logo:val('logo'),coverImage:val('coverImage'),bannerImage:val('bannerImage'),
+        brandPrimary:val('brandPrimary'),brandSecondary:val('brandSecondary')
+      };
+      var mall;
+      if(isEdit){ S.update('malls',id,data); mall=Object.assign({},existing,data); S.log('Mall updated','SUPER_ADMIN',id,mall.name+' updated.'); }
+      else {
+        mall=S.insert('malls',Object.assign({isDemo:false},data));
+        S.log('Mall created','SUPER_ADMIN',mall.id,mall.name+' created.');
+      }
+      // admin account (create only)
+      var adminCreated=null;
+      if(!isEdit && adminValues){
+        adminCreated=S.insert('mallAdmins',{name:adminValues.name,email:adminValues.email,username:adminValues.username,phone:val('aPhone'),demoPassword:adminValues.password,role:'MALL_ADMIN',mallId:mall.id,status:adminValues.status,lastLogin:null});
+        S.log('Admin account created','SUPER_ADMIN',mall.id,adminValues.name+' assigned to '+mall.name+'.');
+      }
+      A.toast(isEdit?'Mall updated':'Mall created','ok');
+      if(adminCreated){ showAccountSummary(mall,adminCreated); }
+      else { location.hash='malls'; }
+    }
+  }
+
+  function showAccountSummary(mall,admin){
+    var base=location.href.split('/admin/')[0];
+    var mallUrl=base+'/mall/mall-profile.html#/mall/'+mall.slug;
+    var loginUrl=base+'/mall-admin/login.html';
+    var summary='Mall: '+mall.name+'\nMall URL: '+mallUrl+'\nAdmin login: '+loginUrl+'\nAssigned role: MALL_ADMIN\nAssigned mall: '+mall.slug+'\nAdmin username: '+admin.username+'\nTemporary password: '+admin.demoPassword+'\n\nNOTE: Demo credentials only. Not secure.';
+    var d=A.modal({title:'Mall administrator created',wide:false,body:[
+      el('div',{class:'notice info'},[el('span',{class:'ni'},[A.icon('check')]),el('div',{html:'<b>'+A.esc(mall.name)+'</b> is ready. Share the mall login with the administrator.'})]),
+      el('dl',{class:'kv'},[
+        el('dt',{text:'Mall URL'}),el('dd',{},[el('span',{class:'mono',text:mallUrl})]),
+        el('dt',{text:'Admin login'}),el('dd',{},[el('span',{class:'mono',text:loginUrl})]),
+        el('dt',{text:'Role'}),el('dd',{},[A.statusBadge('active'),el('span',{class:'pill',text:'MALL_ADMIN',style:'margin-left:8px'})]),
+        el('dt',{text:'Username'}),el('dd',{class:'mono',text:admin.username}),
+        el('dt',{text:'Temp password'}),el('dd',{class:'mono',text:admin.demoPassword})
+      ]),
+      el('div',{class:'notice warn mt-16'},[el('span',{class:'ni'},[A.icon('warn')]),el('div',{text:'Demo credentials are stored in this browser only and are not secure. Do not use real passwords.'})])
+    ],footer:[
+      el('button',{class:'btn ghost',text:'Copy summary',onclick:function(){A.copyText(summary);}}),
+      el('button',{class:'btn',text:'Done',onclick:function(){d.close();location.hash='malls';}})
+    ]});
+  }
+
+  /* ---------- form field builders ---------- */
+  function formSection(title,sub,fields){
+    var s=el('div',{class:'form-section'});
+    s.appendChild(el('h3',{text:title})); if(sub)s.appendChild(el('div',{class:'sec-sub',text:sub}));
+    var g=el('div',{class:'form-grid'}); fields.forEach(function(f){g.appendChild(f);}); s.appendChild(g); return s;
+  }
+  function field(label,name,value,type,ph,options){
+    var f=el('div',{class:'field'});
+    f.appendChild(el('label',{text:label}));
+    var inp;
+    if(type==='select'){ inp=el('select',{name:name}); (options||[]).forEach(function(o){inp.appendChild(el('option',{value:o[0],text:o[1]}));}); inp.value=value; }
+    else { inp=el('input',{name:name,type:type||'text',value:value||'',placeholder:ph||''}); }
+    f.appendChild(inp); f.appendChild(el('span',{class:'err',text:'Required / invalid.'})); return f;
+  }
+  function selectField(label,name,value,options){ return field(label,name,value,'select',null,options); }
+  function textareaField(label,name,value,ph){
+    var f=el('div',{class:'field full'}); f.appendChild(el('label',{text:label}));
+    var ta=el('textarea',{name:name,placeholder:ph||''}); ta.value=value||''; f.appendChild(ta);
+    f.appendChild(el('span',{class:'err',text:'Required / invalid.'})); return f;
+  }
+  function toggleField(label,name,checked,help){
+    var f=el('div',{class:'field full'});
+    var row=el('div',{class:'row spread'});
+    row.appendChild(el('div',{},[el('label',{text:label}),help?el('div',{class:'hint',text:help}):null]));
+    var sw=el('label',{class:'switch'}); var inp=el('input',{type:'checkbox',name:name}); if(checked)inp.checked=true;
+    sw.appendChild(inp); sw.appendChild(el('span',{class:'slider'})); row.appendChild(sw);
+    f.appendChild(row); return f;
+  }
+  function colorField(label,name,value){
+    var f=el('div',{class:'field'}); f.appendChild(el('label',{text:label}));
+    var inp=el('input',{name:name,type:'color',value:value||'#2563eb'}); f.appendChild(inp);
+    f.appendChild(el('span',{class:'hint',text:'Brand accent colour.'})); return f;
+  }
+  function imageField(label,name,value){
+    var f=el('div',{class:'field full'}); f.appendChild(el('label',{text:label}));
+    var preview=el('div',{class:'row',style:'gap:14px'});
+    var imgBox=el('div',{style:'width:90px;height:64px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;flex:none'});
+    if(value){ var im=el('img',{src:value,alt:'',style:'width:100%;height:100%;object-fit:cover'}); imgBox.appendChild(im); }
+    else imgBox.appendChild(A.icon('image'));
+    preview.appendChild(imgBox);
+    var right=el('div',{style:'flex:1'});
+    var inp=el('input',{name:name,type:'file',accept:'image/png,image/jpeg,image/webp,image/gif'});
+    var hidden=el('input',{type:'hidden',name:name+'_val'}); hidden.value=value||'';
+    right.appendChild(inp); right.appendChild(el('div',{class:'hint',text:'PNG/JPG/WEBP/GIF, max 700KB. Stored locally in this browser.'}));
+    var clr=el('button',{type:'button',class:'btn-link danger',text:'Remove',style:'display:'+(value?'inline':'none'),onclick:function(){hidden.value='';imgBox.innerHTML='';imgBox.appendChild(A.icon('image'));clr.style.display='none';}});
+    right.appendChild(clr);
+    preview.appendChild(right); f.appendChild(preview);
+    inp.addEventListener('change',function(){
+      if(!inp.files[0])return;
+      A.readImage(inp.files[0]).then(function(dataUrl){
+        hidden.value=dataUrl; imgBox.innerHTML=''; imgBox.appendChild(el('img',{src:dataUrl,alt:'',style:'width:100%;height:100%;object-fit:cover'})); clr.style.display='inline';
+      }).catch(function(err){ A.toast(err.message,'err'); inp.value=''; });
+    });
+    // expose hidden value under the same name for val()
+    f._hidden=hidden;
+    return f;
+  }
+  function val(name){ var h=qs('[name="'+name+'_val"]'); if(h) return h.value; var i=qs('[name="'+name+'"]'); if(!i)return ''; return i.value; }
+  function checked(name){ var i=qs('[name="'+name+'"]'); return i?i.checked:false; }
+  function markInvalid(inp){ if(inp)inp.closest('.field').classList.add('invalid'); }
+
+  /* ============ PARTNERSHIPS ============ */
+  routes.partners=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Partnership Management','Review enquiries and convert approved partners into malls.'));
+    var parts=S.all('partnerships').slice().sort(function(a,b){return new Date(b.submittedAt)-new Date(a.submittedAt);});
+    var tabs=el('div',{class:'tabs'});
+    ['all','new','pending','approved','rejected','expired'].forEach(function(t,i){
+      tabs.appendChild(el('button',{class:'tab'+(i===0?' active':''),text:t[0].toUpperCase()+t.slice(1),onclick:function(){ A.qsa('.tab',tabs).forEach(function(x){x.classList.remove('active');}); this.classList.add('active'); render(t); }}));
+    });
+    content.appendChild(tabs);
+    var wrap=el('div'); content.appendChild(wrap);
+    function render(filter){
+      A.clear(wrap);
+      var list=parts.filter(function(p){return filter==='all'||p.status===filter;});
+      if(!list.length){ wrap.appendChild(A.emptyState('No enquiries','New partnership enquiries will appear here.','handshake')); return; }
+      var tw=el('div',{class:'table-wrap'}); var t=el('table',{class:'data'});
+      t.appendChild(el('thead',{},[el('tr',{},[el('th',{text:'Mall / Company'}),el('th',{text:'Contact'}),el('th',{text:'Location'}),el('th',{text:'Status'}),el('th',{text:'Submitted'}),el('th',{class:'text-right',text:'Actions'})] )]));
+      var tb=el('tbody');
+      list.forEach(function(p){
+        var tr=el('tr');
+        tr.appendChild(el('td',{},[el('div',{class:'cell-strong',text:p.mallName}),el('div',{class:'cell-sub',text:p.email})]));
+        tr.appendChild(el('td',{},[el('div',{text:p.contactPerson||'—'}),el('div',{class:'cell-sub',text:p.phone||''})]));
+        tr.appendChild(el('td',{text:p.location||'—'}));
+        tr.appendChild(el('td',{},[A.statusBadge(p.status)]));
+        tr.appendChild(el('td',{text:A.fmtDate(p.submittedAt)}));
+        var act=el('td',{},[el('div',{class:'row-actions'},[
+          el('button',{class:'btn ghost sm',text:'View',onclick:function(){viewPart(p);}}),
+          p.status!=='approved'?el('button',{class:'btn sm',text:'Approve',onclick:function(){approvePart(p);}}):null,
+          p.status!=='rejected'?el('button',{class:'btn ghost sm',text:'Reject',onclick:function(){rejectPart(p);}}):null
+        ])]);
+        tr.appendChild(act); tb.appendChild(tr);
+      });
+      t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
+    }
+    render('all');
+  }
+  function viewPart(p){
+    var d=A.modal({title:p.mallName,body:[
+      el('dl',{class:'kv'},[
+        el('dt',{text:'Contact'}),el('dd',{text:p.contactPerson||'—'}),
+        el('dt',{text:'Email'}),el('dd',{text:p.email||'—'}),
+        el('dt',{text:'Phone'}),el('dd',{text:p.phone||'—'}),
+        el('dt',{text:'Location'}),el('dd',{text:p.location||'—'}),
+        el('dt',{text:'Website'}),el('dd',{text:p.website||'—'}),
+        el('dt',{text:'Submitted'}),el('dd',{text:A.fmtDateTime(p.submittedAt)}),
+        el('dt',{text:'Status'}),el('dd',{},[A.statusBadge(p.status)])
+      ]),
+      el('div',{class:'divider'}),
+      el('label',{class:'lbl',text:'Message'}),el('p',{text:p.message||'—',style:'margin-top:6px'}),
+      el('div',{class:'divider'}),
+      el('label',{class:'lbl',text:'Internal notes'}),textareaNode(p.id,p.internalNotes)
+    ],footer:[
+      el('button',{class:'btn ghost',text:'Close',onclick:function(){d.close();}}),
+      el('button',{class:'btn',text:'Approve & onboard',onclick:function(){d.close();approvePart(p,true);}})
+    ]});
+  }
+  function textareaNode(partId,val){
+    var ta=el('textarea',{rows:'3',placeholder:'Internal notes…'}); ta.value=val||'';
+    ta.addEventListener('change',function(){ S.update('partnerships',partId,{internalNotes:ta.value}); A.toast('Notes saved','ok'); });
+    return ta;
+  }
+  function approvePart(p,onboard){
+    p.status='approved'; S.update('partnerships',p.id,{status:'approved'});
+    S.log('Partnership approved','SUPER_ADMIN',null,p.mallName+' approved.');
+    A.toast('Partnership approved','ok'); refresh();
+    if(onboard){
+      // prefill mall form via session handoff
+      try{ sessionStorage.setItem('mallbuddy.prefill',JSON.stringify({name:p.mallName,city:(p.location||'').split(',')[0],contactEmail:p.email,website:p.website})); }catch(e){}
+      location.hash='mall-new';
+      setTimeout(function(){
+        try{ var pf=JSON.parse(sessionStorage.getItem('mallbuddy.prefill')||'null'); sessionStorage.removeItem('mallbuddy.prefill');
+          if(pf){ if(pf.name)qs('[name=name]').value=pf.name; if(pf.city)qs('[name=city]').value=pf.city; if(pf.contactEmail)qs('[name=contactEmail]').value=pf.contactEmail; if(pf.website)qs('[name=website]').value=pf.website; var nm=qs('[name=name]'); if(nm){nm.dispatchEvent(new Event('input'));} A.toast('Enquiry prefilled into onboarding','ok'); }
+        }catch(e){}
+      },120);
+    }
+  }
+  function rejectPart(p){
+    A.confirm({title:'Reject enquiry?',message:'Reject '+p.mallName+'’s partnership enquiry?',okText:'Reject'}).then(function(ok){
+      if(!ok)return; S.update('partnerships',p.id,{status:'rejected'}); S.log('Partnership rejected','SUPER_ADMIN',null,p.mallName+' rejected.'); A.toast('Enquiry rejected','ok'); refresh();
+    });
+  }
+
+  /* ============ MALL ADMINISTRATORS ============ */
+  routes.users=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Mall Administrators','Create and manage accounts for each mall.',[
+      el('button',{class:'btn',text:'＋ Create Administrator',onclick:function(){openAdminForm(null);}})
+    ]));
+    var wrap=el('div'); content.appendChild(wrap);
+    function render(){
+      A.clear(wrap);
+      var admins=S.all('mallAdmins');
+      if(!admins.length){ wrap.appendChild(A.emptyState('No administrators','Create an administrator account for a mall.','users')); return; }
+      var tw=el('div',{class:'table-wrap'}); var t=el('table',{class:'data'});
+      t.appendChild(el('thead',{},[el('tr',{},[el('th',{text:'Administrator'}),el('th',{text:'Username'}),el('th',{text:'Assigned Mall'}),el('th',{text:'Status'}),el('th',{text:'Last Login'}),el('th',{class:'text-right',text:'Actions'})] )]));
+      var tb=el('tbody');
+      admins.forEach(function(a){
+        var mall=S.get('malls',a.mallId);
+        var tr=el('tr');
+        tr.appendChild(el('td',{},[el('div',{class:'mall-cell'},[el('span',{class:'thumb',text:A.initials(a.name)}),el('div',{},[el('div',{class:'cell-strong',text:a.name}),el('div',{class:'cell-sub',text:a.email})])])]));
+        tr.appendChild(el('td',{class:'mono',text:a.username}));
+        tr.appendChild(el('td',{text:mall?mall.name:'—'}));
+        tr.appendChild(el('td',{},[A.statusBadge(a.status)]));
+        tr.appendChild(el('td',{text:a.lastLogin?A.fmtDateTime(a.lastLogin):'Never'}));
+        var act=el('td',{},[el('div',{class:'row-actions'},[
+          el('button',{class:'btn ghost sm',title:'Edit',onclick:function(){openAdminForm(a.id);}},[A.icon('edit')]),
+          el('button',{class:'btn ghost sm',title:a.status==='active'?'Deactivate':'Activate',onclick:function(){ S.update('mallAdmins',a.id,{status:a.status==='active'?'inactive':'active'}); S.log('Admin '+(a.status==='active'?'deactivated':'activated'),'SUPER_ADMIN',a.mallId,a.name+'.'); A.toast('Account '+(a.status==='active'?'deactivated':'activated'),'ok'); render(); }},[A.icon(a.status==='active'?'lock':'check')]),
+          el('button',{class:'btn ghost sm',title:'Reset credentials',onclick:function(){resetCreds(a);}},[A.icon('refresh')]),
+          el('button',{class:'btn ghost sm',title:'Remove',onclick:function(){A.confirm({title:'Remove access?',message:'Remove '+a.name+'’s administrator access?',okText:'Remove'}).then(function(ok){if(ok){S.remove('mallAdmins',a.id);S.log('Admin removed','SUPER_ADMIN',a.mallId,a.name+' removed.');A.toast('Administrator removed','ok');render();}});}},[A.icon('trash')])
+        ])]);
+        tr.appendChild(act); tb.appendChild(tr);
+      });
+      t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
+    }
+    render();
+  }
+  function openAdminForm(id){
+    var a=id?S.get('mallAdmins',id):null;
+    var malls=S.all('malls');
+    var d=A.modal({title:a?'Edit Administrator':'Create Administrator',body:[
+      el('div',{class:'form-grid'},[
+        fieldM('Full name *','fName',a?a.name:''),
+        fieldM('Work email *','fEmail',a?a.email:''),
+        fieldM('Username *','fUser',a?a.username:''),
+        a?null:fieldM('Temporary password *','fPw','demo1234'),
+        fieldM('Contact number','fPhone',''),
+        el('div',{class:'field'},[el('label',{text:'Assigned mall *'}),(function(){var s=el('select',{name:'fMall'});malls.forEach(function(m){s.appendChild(el('option',{value:m.id,text:m.name}));});if(a)s.value=a.mallId;return s;})()])
+      ])
+    ],footer:[
+      el('button',{class:'btn ghost',text:'Cancel',onclick:function(){d.close();}}),
+      el('button',{class:'btn',text:a?'Save':'Create',onclick:function(){
+        var name=qs('[name=fName]',d.body).value.trim(),email=qs('[name=fEmail]',d.body).value.trim(),user=qs('[name=fUser]',d.body).value.trim(),mallId=qs('[name=fMall]',d.body).value;
+        if(!name||!email||!user||!mallId){A.toast('Fill required fields','err');return;}
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){A.toast('Invalid email','err');return;}
+        if(S.all('mallAdmins').some(function(x){return (x.username===user||x.email===email)&&x.id!==id;})){A.toast('Username/email already in use','err');return;}
+        if(a){ S.update('mallAdmins',id,{name:name,email:email,username:user,mallId:mallId}); S.log('Admin updated','SUPER_ADMIN',mallId,name+' updated.'); }
+        else { var pw=qs('[name=fPw]',d.body).value.trim()||'demo1234'; S.insert('mallAdmins',{name:name,email:email,username:user,demoPassword:pw,role:'MALL_ADMIN',mallId:mallId,status:'active',lastLogin:null}); S.log('Admin account created','SUPER_ADMIN',mallId,name+' created.'); }
+        A.toast(a?'Administrator updated':'Administrator created','ok'); d.close(); refresh();
+      }})
+    ]});
+  }
+  function fieldM(label,name,value){ var f=el('div',{class:'field'}); f.appendChild(el('label',{text:label})); var i=el('input',{name:name,value:value||''}); f.appendChild(i); return f; }
+  function resetCreds(a){
+    var d=A.modal({title:'Reset demo credentials',body:[
+      el('p',{text:'Set a new demo password for '+a.name+'. This is prototype-only and not secure.'}),
+      el('div',{class:'field mt-16'},[el('label',{text:'New demo password'}),(function(){var i=el('input',{name:'npw',value:'demo1234'});return i;})()])
+    ],footer:[
+      el('button',{class:'btn ghost',text:'Cancel',onclick:function(){d.close();}}),
+      el('button',{class:'btn',text:'Reset',onclick:function(){ var pw=qs('[name=npw]',d.body).value.trim()||'demo1234'; S.update('mallAdmins',a.id,{demoPassword:pw}); S.log('Admin credentials reset','SUPER_ADMIN',a.mallId,a.name+' credentials reset.'); A.toast('Demo password reset','ok'); d.close(); }})
+    ]});
+  }
+
+  /* ============ STORES / OFFERS / EVENTS / FACILITIES (global) ============ */
+  routes.stores=function(){ globalEntity('stores','Store Management','store',['name','category','floor','location']); };
+  routes.offers=function(){ globalEntity('offers','Offers & Promotions','tag',['title','storeIds']); };
+  routes.events=function(){ globalEntity('events','Events','calendar',['title','startDate','location']); };
+  routes.facilities=function(){ globalEntity('facilities','Facilities','facility',['name','available']); };
+
+  function globalEntity(coll,title,ico,fields){
+    A.clear(content);
+    var malls=S.all('malls');
+    content.appendChild(pageHead(title,'Global view across all malls. Create records and assign them to a mall.',[
+      el('button',{class:'btn',text:'＋ Add',onclick:function(){openEntity(coll,null);}})
+    ]));
+    if(!malls.length){ content.appendChild(A.emptyState('No malls yet','Create a mall first.','mall')); return; }
+    var wrap=el('div'); content.appendChild(wrap);
+    function render(){
+      A.clear(wrap);
+      var list=S.all(coll);
+      if(!list.length){ wrap.appendChild(A.emptyState('No records','Add your first '+title.toLowerCase()+' entry.','plus')); return; }
+      var tw=el('div',{class:'table-wrap'}); var t=el('table',{class:'data'});
+      var headCells=[el('th',{text:'Name'})].concat(fields.slice(1).map(function(f){return el('th',{text:f});})).concat([el('th',{text:'Mall'}),el('th',{text:'Status'}),el('th',{class:'text-right',text:'Actions'})]);
+      t.appendChild(el('thead',{},[el('tr',{},headCells)]));
+      var tb=el('tbody');
+      list.forEach(function(r){
+        var mall=S.get('malls',r.mallId);
+        var tr=el('tr');
+        tr.appendChild(el('td',{class:'cell-strong',text:r.name||r.title}));
+        fields.slice(1).forEach(function(f){
+          if(f==='storeIds') tr.appendChild(el('td',{text:(r.storeIds||[]).length+' stores'}));
+          else if(f==='available') tr.appendChild(el('td',{},[r.available?A.statusBadge('active'):A.statusBadge('inactive')]));
+          else if(f==='startDate') tr.appendChild(el('td',{text:A.fmtDate(r.startDate)}));
+          else tr.appendChild(el('td',{text:r[f]||'—'}));
+        });
+        tr.appendChild(el('td',{text:mall?mall.name:'—'}));
+        tr.appendChild(el('td',{},[A.statusBadge(r.publicationStatus|| (r.available!==undefined?(r.available?'active':'inactive'):'active'))]));
+        var act=el('td',{},[el('div',{class:'row-actions'},[
+          el('button',{class:'btn ghost sm',title:'Edit',onclick:function(){openEntity(coll,r.id);}},[A.icon('edit')]),
+          el('button',{class:'btn ghost sm',title:'Delete',onclick:function(){A.confirm({title:'Delete?',message:'Delete this '+(r.name||r.title)+'?',okText:'Delete'}).then(function(ok){if(ok){S.remove(coll,r.id);S.log('Record deleted','SUPER_ADMIN',r.mallId,(r.name||r.title)+' deleted.');A.toast('Deleted','ok');render();}});}},[A.icon('trash')])
+        ])]);
+        tr.appendChild(act); tb.appendChild(tr);
+      });
+      t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
+    }
+    render();
+  }
+  function openEntity(coll,id){
+    var r=id?S.get(coll,id):null; var malls=S.all('malls');
+    var isOffer=coll==='offers',isEvent=coll==='events',isFac=coll==='facilities';
+    var body=el('div',{class:'form-grid'});
+    body.appendChild(fieldM('Mall *','eMall',r?r.mallId:(malls[0]?malls[0].id:'')));
+    // mall select
+    var mallSel=qs('[name=eMall]',body); var opts=''; malls.forEach(function(m){mallSel.appendChild(el('option',{value:m.id,text:m.name}));}); mallSel.value=r?r.mallId:(malls[0]?malls[0].id:'');
+    body.appendChild(fieldM(isFac?'Facility name *':'Name *','eName',r?(r.name||r.title):''));
+    if(isOffer||isEvent){
+      body.appendChild(fieldM('Description','eDesc',r?r.description:''));
+      if(isOffer){
+        body.appendChild(fieldM('Start date','eStart',r?r.startDate:''));
+        body.appendChild(fieldM('End date','eEnd',r?r.endDate:''));
+      } else {
+        body.appendChild(fieldM('Start date','eStart',r?r.startDate:''));
+        body.appendChild(fieldM('Start time','eTime',r?r.startTime:''));
+        body.appendChild(fieldM('Location','eLoc',r?r.location:''));
+      }
+      var pub=el('div',{class:'field'}); pub.appendChild(el('label',{text:'Publication status'}));
+      var ps=el('select',{name:'ePub'}); ps.appendChild(el('option',{value:'published',text:'Published'})); ps.appendChild(el('option',{value:'unpublished',text:'Unpublished'})); ps.value=r?(r.publicationStatus||'published'):'published'; pub.appendChild(ps); body.appendChild(pub);
+      var feat=el('label',{class:'check full'},[el('input',{type:'checkbox',name:'eFeat'}), ' Featured']); if(r&&r.featured)feat.querySelector('input').checked=true; body.appendChild(feat);
+    }
+    if(isFac){
+      body.appendChild(fieldM('Description / location','eDesc',r?r.description:''));
+      var av=el('label',{class:'check full'},[el('input',{type:'checkbox',name:'eAvail'}), ' Available']); if(!r||r.available!==false)av.querySelector('input').checked=true; body.appendChild(av);
+    }
+    var d=A.modal({title:(r?'Edit ':'Add ')+(isOffer?'Offer':isEvent?'Event':isFac?'Facility':'Store'),body:[body],footer:[
+      el('button',{class:'btn ghost',text:'Cancel',onclick:function(){d.close();}}),
+      el('button',{class:'btn',text:r?'Save':'Create',onclick:function(){
+        var mallId=qs('[name=eMall]',d.body).value, name=qs('[name=eName]',d.body).value.trim();
+        if(!mallId||!name){A.toast('Mall and name are required','err');return;}
+        var rec={mallId:mallId,name:name};
+        if(isOffer||isEvent){ rec.title=name; rec.description=qs('[name=eDesc]',d.body).value; rec.startDate=qs('[name=eStart]',d.body).value; rec.publicationStatus=qs('[name=ePub]',d.body).value; rec.featured=qs('[name=eFeat]',d.body).checked; if(isOffer)rec.endDate=qs('[name=eEnd]',d.body).value; else {rec.startTime=qs('[name=eTime]',d.body).value;rec.location=qs('[name=eLoc]',d.body).value;} }
+        if(isFac){ rec.description=qs('[name=eDesc]',d.body).value; rec.available=qs('[name=eAvail]',d.body).checked; }
+        if(r){ delete rec.name; S.update(coll,id,rec); } else S.insert(coll,rec);
+        S.log((r?'Updated ':'Created ')+coll,'SUPER_ADMIN',mallId,name+'.'); A.toast('Saved','ok'); d.close(); refresh();
+      }})
+    ]});
+  }
+
+  /* ============ WEBSITE CONTENT ============ */
+  routes.content=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Homepage & Website Content','Edit the public website. Save a draft, preview, then publish.'));
+    var w=S.website();
+    var draft=null;
+    try{ draft=JSON.parse(sessionStorage.getItem('mallbuddy.contentDraft')||'null'); }catch(e){}
+    var work=draft||JSON.parse(JSON.stringify(w));
+    var tabs=el('div',{class:'tabs'});
+    ['hero','about','explore','partnership','footer','sections'].forEach(function(t,i){
+      tabs.appendChild(el('button',{class:'tab'+(i===0?' active':''),text:t==='hero'?'Homepage':t[0].toUpperCase()+t.slice(1),onclick:function(){A.qsa('.tab',tabs).forEach(function(x){x.classList.remove('active');});this.classList.add('active');render(t);}}));
+    });
+    content.appendChild(tabs);
+    var wrap=el('div'); content.appendChild(wrap);
+
+    function render(tab){
+      A.clear(wrap);
+      var box=el('div',{class:'card'}); var body=el('div',{class:'card-body'}); box.appendChild(body);
+      if(tab==='hero'){
+        body.appendChild(sectionTitle('Hero section'));
+        body.appendChild(textInput('Heading','hero.heading',work.hero.heading));
+        body.appendChild(textArea('Description','hero.description',work.hero.description));
+        body.appendChild(textInput('CTA text','hero.ctaText',work.hero.ctaText));
+        body.appendChild(textInput('CTA link','hero.ctaLink',work.hero.ctaLink));
+        body.appendChild(imageInput('Hero image','hero.image',work.hero.image));
+      } else if(tab==='about'){
+        body.appendChild(sectionTitle('About MallBuddy'));
+        body.appendChild(textInput('Heading','about.heading',work.about.heading));
+        body.appendChild(textArea('Body','about.body',work.about.body));
+        body.appendChild(textInput('Mission','about.mission',work.about.mission));
+        body.appendChild(textInput('Vision','about.vision',work.about.vision));
+      } else if(tab==='explore'){
+        body.appendChild(sectionTitle('Explore Malls'));
+        body.appendChild(textInput('Heading','explore.heading',work.explore.heading));
+        body.appendChild(textArea('Description','explore.description',work.explore.description));
+        body.appendChild(el('div',{class:'divider'}));
+        body.appendChild(el('label',{class:'lbl',text:'Featured malls (shown on homepage)'}));
+        var pubs=S.publishedMalls();
+        var listBox=el('div',{class:'pill-list mt-8'});
+        pubs.forEach(function(m){
+          var c=el('div',{class:'pill',style:'display:flex;align-items:center;gap:6px'});
+          var cb=el('input',{type:'checkbox'}); cb.checked=(work.featuredMallIds||[]).includes(m.id);
+          cb.addEventListener('change',function(){ work.featuredMallIds=work.featuredMallIds||[]; if(cb.checked){if(!work.featuredMallIds.includes(m.id))work.featuredMallIds.push(m.id);}else work.featuredMallIds=work.featuredMallIds.filter(function(x){return x!==m.id;}); render('explore'); });
+          c.appendChild(cb); c.appendChild(document.createTextNode(m.name));
+          if(cb.checked){
+            var position=work.featuredMallIds.indexOf(m.id);
+            c.appendChild(el('button',{type:'button',class:'btn ghost sm',text:'↑','aria-label':'Move '+m.name+' up',disabled:position===0,onclick:function(){if(position>0){var ids=work.featuredMallIds;var prev=ids[position-1];ids[position-1]=ids[position];ids[position]=prev;render('explore');}}}));
+            c.appendChild(el('button',{type:'button',class:'btn ghost sm',text:'↓','aria-label':'Move '+m.name+' down',disabled:position===work.featuredMallIds.length-1,onclick:function(){if(position<work.featuredMallIds.length-1){var ids=work.featuredMallIds;var next=ids[position+1];ids[position+1]=ids[position];ids[position]=next;render('explore');}}}));
+          }
+          listBox.appendChild(c);
+        });
+        if(!pubs.length)listBox.appendChild(el('span',{class:'muted small',text:'No published malls yet.'}));
+        body.appendChild(listBox);
+      } else if(tab==='partnership'){
+        body.appendChild(sectionTitle('Partnership section'));
+        body.appendChild(textInput('Heading','partnership.heading',work.partnership.heading));
+        body.appendChild(textInput('CTA text','partnership.cta',work.partnership.cta));
+        body.appendChild(el('label',{class:'lbl mt-16',text:'Benefits (one per line)'}));
+        var ta=el('textarea',{rows:'4'}); ta.value=(work.partnership.benefits||[]).join('\n');
+        ta.addEventListener('change',function(){work.partnership.benefits=ta.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);});
+        body.appendChild(ta);
+      } else if(tab==='footer'){
+        body.appendChild(sectionTitle('Footer'));
+        body.appendChild(textArea('Description','footer.description',work.footer.description));
+        body.appendChild(textInput('Contact email','footer.email',work.footer.email));
+        body.appendChild(textInput('Phone','footer.phone',work.footer.phone));
+        body.appendChild(el('div',{class:'grid-2 mt-16'}));
+        var g=qs('.grid-2',body);
+        ['twitter','instagram','linkedin','facebook'].forEach(function(k){
+          var f=el('div',{class:'field'}); f.appendChild(el('label',{text:k[0].toUpperCase()+k.slice(1)+' URL'}));
+          var i=el('input',{value:(work.footer.social||{})[k]||'',placeholder:'https://…'});
+          i.addEventListener('change',function(){work.footer.social=work.footer.social||{};work.footer.social[k]=i.value;}); f.appendChild(i); g.appendChild(f);
+        });
+      } else if(tab==='sections'){
+        body.appendChild(sectionTitle('Homepage sections'));
+        body.appendChild(el('p',{class:'small muted mb-16',text:'Enable, disable and reorder supported homepage sections.'}));
+        work.sections.forEach(function(sec,idx){
+          var row=el('div',{class:'row spread',style:'padding:12px 0;border-bottom:1px solid var(--border)'});
+          row.appendChild(el('div',{class:'row'},[
+            el('span',{class:'pill',text:(idx+1)}),
+            el('span',{text:sec.label})
+          ]));
+          var ctrl=el('div',{class:'row'});
+          ctrl.appendChild(el('button',{class:'btn ghost sm',text:'↑',onclick:function(){ if(idx>0){var t=work.sections; var tmp=t[idx];t[idx]=t[idx-1];t[idx-1]=tmp;render('sections');} }}));
+          ctrl.appendChild(el('button',{class:'btn ghost sm',text:'↓',onclick:function(){ if(idx<work.sections.length-1){var t=work.sections; var tmp=t[idx];t[idx]=t[idx+1];t[idx+1]=tmp;render('sections');} }}));
+          var sw=el('label',{class:'switch'}); var cb=el('input',{type:'checkbox'}); cb.checked=sec.enabled; cb.addEventListener('change',function(){sec.enabled=cb.checked;}); sw.appendChild(cb); sw.appendChild(el('span',{class:'slider'})); ctrl.appendChild(sw);
+          row.appendChild(ctrl); body.appendChild(row);
+        });
+      }
+      // bind simple inputs
+      A.qsa('input[data-bind]',body).forEach(function(inp){ inp.addEventListener('input',function(){ setPath(work,inp.dataset.bind,inp.value); }); });
+      wrap.appendChild(box);
+      // action bar
+      var bar=el('div',{class:'row spread mt-24'},[
+        el('div',{class:'row'},[
+          el('button',{class:'btn ghost',text:'Save Draft',onclick:function(){ saveDraft(); }}),
+          el('button',{class:'btn ghost',text:'Preview',onclick:function(){ previewDraft(); }})
+        ]),
+        el('button',{class:'btn',text:'Publish Changes',onclick:function(){ publish(); }})
+      ]);
+      wrap.appendChild(bar);
+    }
+    function saveDraft(){ try{sessionStorage.setItem('mallbuddy.contentDraft',JSON.stringify(work));}catch(e){} S.log('Website draft saved','SUPER_ADMIN',null,'Content draft saved.'); A.toast('Draft saved','ok'); }
+    function previewDraft(){
+      try{sessionStorage.setItem('mallbuddy.contentPreview',JSON.stringify(work));}catch(e){}
+      window.open('../index.html#preview','_blank');
+    }
+    function publish(){
+      S.saveWebsite(work);
+      try{sessionStorage.removeItem('mallbuddy.contentDraft');}catch(e){}
+      A.toast('Website published','ok'); A.log; refresh();
+    }
+    render('hero');
+  }
+  function sectionTitle(t){ return el('h3',{text:t,style:'margin-bottom:14px'}); }
+  function textInput(label,path,val){ var f=el('div',{class:'field mb-16'}); f.appendChild(el('label',{text:label})); var i=el('input',{value:val||'','data-bind':path}); f.appendChild(i); return f; }
+  function textArea(label,path,val){ var f=el('div',{class:'field mb-16'}); f.appendChild(el('label',{text:label})); var i=el('textarea',{rows:'3','data-bind':path}); i.value=val||''; f.appendChild(i); return f; }
+  function imageInput(label,path,val){
+    var f=el('div',{class:'field mb-16'}); f.appendChild(el('label',{text:label}));
+    var row=el('div',{class:'row'});
+    var box=el('div',{style:'width:120px;height:70px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden;flex:none'});
+    if(val)box.appendChild(el('img',{src:val,alt:'',style:'width:100%;height:100%;object-fit:cover'})); else box.appendChild(A.icon('image'));
+    row.appendChild(box);
+    var inp=el('input',{type:'file',accept:'image/*'}); row.appendChild(inp); f.appendChild(row);
+    inp.addEventListener('change',function(){ if(inp.files[0])A.readImage(inp.files[0]).then(function(u){ setPath(work,path,u); box.innerHTML='';box.appendChild(el('img',{src:u,alt:'',style:'width:100%;height:100%;object-fit:cover'})); }).catch(function(e){A.toast(e.message,'err');}); });
+    return f;
+  }
+  function setPath(obj,path,value){ var parts=path.split('.'); var o=obj; for(var i=0;i<parts.length-1;i++){o=o[parts[i]];} o[parts[parts.length-1]]=value; }
+
+  /* ============ FEEDBACK ============ */
+  routes.feedback=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Feedback Management','Customer feedback submitted through the public website (local demo submissions).'));
+    var toolbar=el('div',{class:'toolbar'});
+    var search=el('input',{type:'search',placeholder:'Search feedback…'});
+    var status=el('select');
+    [['','All statuses'],['new','New'],['reviewed','Reviewed'],['resolved','Resolved'],['archived','Archived']].forEach(function(opt){status.appendChild(el('option',{value:opt[0],text:opt[1]}));});
+    toolbar.appendChild(el('div',{class:'search'},[el('span',{class:'si'},[A.icon('search')]),search]));toolbar.appendChild(status);content.appendChild(toolbar);
+    var wrap=el('div'); content.appendChild(wrap);
+    var fbs=S.all('feedback').slice().sort(function(a,b){return new Date(b.submittedAt)-new Date(a.submittedAt);});
+    var tw=el('div',{class:'table-wrap'}); var t=el('table',{class:'data'});
+    t.appendChild(el('thead',{},[el('tr',{},[el('th',{text:'From'}),el('th',{text:'Category'}),el('th',{text:'Rating'}),el('th',{text:'Message'}),el('th',{text:'Status'}),el('th',{text:'Date'}),el('th',{class:'text-right',text:'Actions'})] )]));
+    var tb=el('tbody');
+    if(!fbs.length){ var tr=el('tr'); var td=el('td',{colspan:'7'}); td.appendChild(A.emptyState('No feedback yet','Feedback from the public site will appear here.','star')); tr.appendChild(td); tb.appendChild(tr); }
+    fbs.forEach(function(f){
+      var tr=el('tr',{dataset:{status:f.status||'new'}});
+      tr.appendChild(el('td',{},[el('div',{class:'cell-strong',text:f.name||'Anonymous'}),el('div',{class:'cell-sub',text:f.email||''})]));
+      tr.appendChild(el('td',{text:f.category||'—'}));
+      tr.appendChild(el('td',{text:'★'.repeat(f.rating||0)+'☆'.repeat(5-(f.rating||0))}));
+      tr.appendChild(el('td',{},[el('div',{style:'max-width:260px',text:(f.message||'').slice(0,80)+(f.message&&f.message.length>80?'…':'')})]));
+      tr.appendChild(el('td',{},[A.statusBadge(f.status)]));
+      tr.appendChild(el('td',{text:A.fmtDate(f.submittedAt)}));
+      var act=el('td',{},[el('div',{class:'row-actions'},[
+        el('button',{class:'btn ghost sm',text:'View',onclick:function(){
+          var notes=el('textarea',{rows:'3',placeholder:'Internal notes…'});notes.value=f.internalNotes||'';
+          var d=A.modal({title:'Feedback details',body:[
+            el('dl',{class:'kv'},[el('dt',{text:'From'}),el('dd',{text:f.name||'Anonymous'}),el('dt',{text:'Email'}),el('dd',{text:f.email||'—'}),el('dt',{text:'Category'}),el('dd',{text:f.category||'—'}),el('dt',{text:'Rating'}),el('dd',{text:'★'.repeat(f.rating||0)+'☆'.repeat(5-(f.rating||0))}),el('dt',{text:'Submitted'}),el('dd',{text:A.fmtDateTime(f.submittedAt)})]),
+            el('p',{text:f.message||'',class:'mt-16'}),el('label',{class:'lbl mt-16',text:'Internal notes'}),notes
+          ],footer:[el('button',{class:'btn ghost',text:'Close',onclick:function(){d.close();}}),el('button',{class:'btn',text:'Save notes',onclick:function(){S.update('feedback',f.id,{internalNotes:notes.value});S.log('Feedback notes updated','SUPER_ADMIN',f.mallId,'Internal feedback notes updated.');A.toast('Notes saved','ok');d.close();}})]});
+        }}),
+        el('button',{class:'btn ghost sm',text:'Review',onclick:function(){S.update('feedback',f.id,{status:'reviewed'});S.log('Feedback reviewed','SUPER_ADMIN',f.mallId,'Feedback marked reviewed.');A.toast('Marked reviewed','ok');refresh();}}),
+        el('button',{class:'btn ghost sm',text:'Resolve',onclick:function(){S.update('feedback',f.id,{status:'resolved'});S.log('Feedback resolved','SUPER_ADMIN',f.mallId,'Feedback resolved.');A.toast('Resolved','ok');refresh();}}),
+        el('button',{class:'btn ghost sm',title:'Archive',onclick:function(){S.update('feedback',f.id,{status:'archived'});A.toast('Archived','ok');refresh();}},[A.icon('trash')])
+      ])]);
+      tr.appendChild(act); tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
+    function filterRows(){var query=search.value.trim().toLowerCase(),selected=status.value;Array.prototype.forEach.call(tb.querySelectorAll('tr'),function(row){row.style.display=(!query||row.textContent.toLowerCase().indexOf(query)>-1)&&(!selected||row.dataset.status===selected)?'':'none';});}
+    search.addEventListener('input',filterRows);status.addEventListener('change',filterRows);
+  };
+
+  /* ============ ENQUIRIES ============ */
+  routes.enquiries=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Contact Enquiries','Messages from the public contact form (local demo submissions).'));
+    var toolbar=el('div',{class:'toolbar'});
+    var search=el('input',{type:'search',placeholder:'Search enquiries…'});
+    var status=el('select');
+    [['','All statuses'],['new','New'],['resolved','Resolved'],['archived','Archived']].forEach(function(opt){status.appendChild(el('option',{value:opt[0],text:opt[1]}));});
+    toolbar.appendChild(el('div',{class:'search'},[el('span',{class:'si'},[A.icon('search')]),search]));toolbar.appendChild(status);content.appendChild(toolbar);
+    var wrap=el('div'); content.appendChild(wrap);
+    var list=S.all('enquiries').slice().sort(function(a,b){return new Date(b.submittedAt)-new Date(a.submittedAt);});
+    if(!list.length){ wrap.appendChild(A.emptyState('No enquiries','Contact form submissions appear here.','mail')); return; }
+    var tw=el('div',{class:'table-wrap'}); var t=el('table',{class:'data'});
+    t.appendChild(el('thead',{},[el('tr',{},[el('th',{text:'Name'}),el('th',{text:'Email'}),el('th',{text:'Subject'}),el('th',{text:'Status'}),el('th',{text:'Date'}),el('th',{class:'text-right',text:'Actions'})] )]));
+    var tb=el('tbody');
+    list.forEach(function(e){
+      var tr=el('tr',{dataset:{status:e.status||'new'}});
+      tr.appendChild(el('td',{class:'cell-strong',text:e.name}));
+      tr.appendChild(el('td',{text:e.email}));
+      tr.appendChild(el('td',{text:e.subject}));
+      tr.appendChild(el('td',{},[A.statusBadge(e.status)]));
+      tr.appendChild(el('td',{text:A.fmtDate(e.submittedAt)}));
+      var act=el('td',{},[el('div',{class:'row-actions'},[
+        el('button',{class:'btn ghost sm',text:'View',onclick:function(){
+          var d=A.modal({title:e.subject,body:[
+            el('dl',{class:'kv'},[el('dt',{text:'Name'}),el('dd',{text:e.name}),el('dt',{text:'Email'}),el('dd',{text:e.email}),el('dt',{text:'Phone'}),el('dd',{text:e.phone||'—'}),el('dt',{text:'Date'}),el('dd',{text:A.fmtDateTime(e.submittedAt)}),el('dt',{text:'Status'}),el('dd',{},[A.statusBadge(e.status)])]),
+            el('div',{class:'divider'}),el('p',{text:e.message||''}),el('label',{class:'lbl mt-16',text:'Internal notes'}),(function(){var ta=el('textarea',{rows:'3',placeholder:'Internal notes…'});ta.value=e.internalNotes||'';return ta;})()
+          ],footer:[el('button',{class:'btn ghost',text:'Close',onclick:function(){d.close();}}),el('button',{class:'btn ghost',text:'Save notes',onclick:function(){var ta=qs('textarea',d.body);S.update('enquiries',e.id,{internalNotes:ta.value});S.log('Enquiry notes updated','SUPER_ADMIN',null,'Internal contact enquiry notes updated.');A.toast('Notes saved','ok');}}),el('button',{class:'btn',text:'Mark resolved',onclick:function(){S.update('enquiries',e.id,{status:'resolved'});A.toast('Resolved','ok');d.close();refresh();}})]});
+        }})
+      ])]);
+      tr.appendChild(act); tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
+    function filterRows(){var query=search.value.trim().toLowerCase(),selected=status.value;Array.prototype.forEach.call(tb.querySelectorAll('tr'),function(row){row.style.display=(!query||row.textContent.toLowerCase().indexOf(query)>-1)&&(!selected||row.dataset.status===selected)?'':'none';});}
+    search.addEventListener('input',filterRows);status.addEventListener('change',filterRows);
+  };
+
+  /* ============ ANALYTICS ============ */
+  routes.analytics=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Analytics','Computed strictly from prototype data. No fabricated metrics.'));
+    content.appendChild(el('div',{class:'notice info'},[el('span',{class:'ni'},[A.icon('info')]),el('div',{text:'These charts use only locally saved demo data. No visitor tracking, revenue or engagement metrics are collected. Empty states are shown where no data exists.'})]));
+    var malls=S.all('malls'),stores=S.all('stores'),offers=S.all('offers'),events=S.all('events'),parts=S.all('partnerships'),fbs=S.all('feedback');
+    content.appendChild(el('div',{class:'stat-grid'},[
+      statCard('Partnered Malls',malls.length,'','mall','blue'),
+      statCard('Published Malls',malls.filter(function(m){return m.publicationStatus==='published';}).length,'','eye','green'),
+      statCard('Total Stores',stores.length,'','store','cyan'),
+      statCard('Active Offers',offers.filter(function(o){return o.publicationStatus==='published';}).length,'','tag','amber'),
+      statCard('Upcoming Events',events.filter(function(e){return e.startDate&&new Date(e.startDate)>=new Date();}).length,'','calendar','cyan'),
+      statCard('Partnership Enquiries',parts.length,'','handshake','blue'),
+      statCard('Feedback',fbs.length,'','star','green')
+    ]));
+    var grid=el('div',{class:'chart-grid'});
+    var c1=el('div',{class:'chart-box'}); c1.appendChild(el('h3',{text:'Mall onboarding trend'})); c1.appendChild(el('div',{class:'csub',text:'Malls created per month (last 6 months)'}));
+    var c1c=el('div'); c1.appendChild(c1c);
+    A.barChart(c1c,lastMonths(6).map(function(mo){return {label:mo.label,value:malls.filter(function(m){return sameMonth(m.createdAt,mo.date);}).length};}));
+    grid.appendChild(c1);
+    var c2=el('div',{class:'chart-box'}); c2.appendChild(el('h3',{text:'Partnership enquiries trend'})); c2.appendChild(el('div',{class:'csub',text:'Enquiries per month (last 6 months)'}));
+    var c2c=el('div'); c2.appendChild(c2c);
+    A.barChart(c2c,lastMonths(6).map(function(mo){return {label:mo.label,value:parts.filter(function(p){return sameMonth(p.submittedAt,mo.date);}).length};}));
+    grid.appendChild(c2);
+    content.appendChild(grid);
+    var grid2=el('div',{class:'chart-grid'});
+    var c3=el('div',{class:'chart-box'}); c3.appendChild(el('h3',{text:'Feedback by status'})); c3.appendChild(el('div',{class:'csub',text:'Current feedback'}));
+    var c3c=el('div'); c3.appendChild(c3c); A.donutChart(c3c,[{label:'New',value:fbs.filter(function(f){return f.status==='new';}).length},{label:'Reviewed',value:fbs.filter(function(f){return f.status==='reviewed';}).length},{label:'Resolved',value:fbs.filter(function(f){return f.status==='resolved';}).length}],'Feedback'); grid2.appendChild(c3);
+    var c4=el('div',{class:'chart-box'}); c4.appendChild(el('h3',{text:'Stores per mall (top 5)'})); c4.appendChild(el('div',{class:'csub',text:'Store count by mall'}));
+    var c4c=el('div'); c4.appendChild(c4c);
+    var counts=malls.map(function(m){return {label:m.name.split(' ')[0],value:S.byMall('stores',m.id).length};}).sort(function(a,b){return b.value-a.value;}).slice(0,5);
+    A.barChart(c4c,counts); grid2.appendChild(c4);
+    content.appendChild(grid2);
+  };
+
+  /* ============ ACTIVITY LOGS ============ */
+  routes.logs=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Activity Logs','Browser-based prototype log. Not a tamper-proof audit record.'));
+    content.appendChild(el('div',{class:'notice warn'},[el('span',{class:'ni'},[A.icon('warn')]),el('div',{text:'These logs are stored in localStorage and can be edited or cleared by anyone with browser access. They are not secure audit records.'})]));
+    var wrap=el('div'); content.appendChild(wrap);
+    var logs=S.all('activityLogs').slice().sort(function(a,b){return new Date(b.timestamp)-new Date(a.timestamp);});
+    var tw=el('div',{class:'table-wrap'}); var t=el('table',{class:'data'});
+    t.appendChild(el('thead',{},[el('tr',{},[el('th',{text:'Action'}),el('th',{text:'Role'}),el('th',{text:'Mall'}),el('th',{text:'Description'}),el('th',{text:'Time'})] )]));
+    var tb=el('tbody');
+    if(!logs.length){var tr=el('tr');var td=el('td',{colspan:'5'});td.appendChild(A.emptyState('No activity','Actions will be logged here.','log'));tr.appendChild(td);tb.appendChild(tr);}
+    logs.forEach(function(l){
+      var mall=l.mallId?S.get('malls',l.mallId):null;
+      var tr=el('tr');
+      tr.appendChild(el('td',{class:'cell-strong',text:l.action}));
+      tr.appendChild(el('td',{},[el('span',{class:'pill',text:l.role})]));
+      tr.appendChild(el('td',{text:mall?mall.name:'—'}));
+      tr.appendChild(el('td',{},[el('div',{style:'max-width:300px',text:l.description||''})]));
+      tr.appendChild(el('td',{class:'nowrap',text:A.fmtDateTime(l.timestamp)}));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); tw.appendChild(t); wrap.appendChild(tw);
+  };
+
+  /* ============ SETTINGS ============ */
+  routes.settings=function(){
+    A.clear(content);
+    content.appendChild(pageHead('Account Settings','Platform settings and prototype data management.'));
+    var s=S.settings();
+    var card=el('div',{class:'card mb-24'}); var body=el('div',{class:'card-body'});
+    body.appendChild(sectionTitle('Platform'));
+    body.appendChild(textInput('Platform name','set_name',s.platformName));
+    body.appendChild(textInput('Support email','set_email',s.supportEmail));
+    var tf=el('div',{class:'field mb-16'}); tf.appendChild(el('label',{text:'Session timeout (minutes)'})); var ti=el('input',{type:'number',value:s.sessionTimeoutMin||30}); ti.addEventListener('change',function(){S.saveSettings({sessionTimeoutMin:+ti.value||30});}); tf.appendChild(ti); body.appendChild(tf);
+    body.appendChild(el('button',{class:'btn',text:'Save Settings',onclick:function(){ S.saveSettings({platformName:qs('[data-bind=set_name]').value,supportEmail:qs('[data-bind=set_email]').value}); S.log('Settings updated','SUPER_ADMIN',null,'Platform settings saved.'); A.toast('Settings saved','ok'); }}));
+    card.appendChild(body); content.appendChild(card);
+
+    var dataCard=el('div',{class:'card'}); var db=el('div',{class:'card-body'});
+    db.appendChild(sectionTitle('Data management'));
+    db.appendChild(el('p',{class:'small muted mb-16',text:'Export all prototype data as JSON, import a backup, or reset to sample data. All data is local to this browser.'}));
+    var row=el('div',{class:'row wrap'},[
+      el('button',{class:'btn ghost',text:'Export data',onclick:function(){A.download('mallbuddy-data.json',JSON.stringify(S.exportAll(),null,2));}}),
+      el('label',{class:'btn ghost',style:'cursor:pointer'},[A.icon('upload'),' Import data',el('input',{type:'file',accept:'application/json',style:'display:none',onchange:function(e){ var f=e.target.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){ try{ S.importAll(JSON.parse(r.result)); A.toast('Data imported','ok'); refresh(); }catch(err){ A.toast('Import failed: '+err.message,'err'); } }; r.readAsText(f); }})]),
+      el('button',{class:'btn danger',text:'Reset demo data',onclick:function(){
+        A.confirm({title:'Reset all data?',message:'This deletes all malls, admins and content in this browser and restores sample data. This cannot be undone.',okText:'Reset everything'}).then(function(ok){ if(ok){ S.reset(); A.toast('Demo data reset','ok'); location.reload(); } });
+      }})
+    ]);
+    db.appendChild(row);
+    dataCard.appendChild(db); content.appendChild(dataCard);
+
+    var secCard=el('div',{class:'card mt-24'}); var sb=el('div',{class:'card-body'});
+    sb.appendChild(sectionTitle('Security notice'));
+    sb.appendChild(el('div',{class:'notice danger'},[el('span',{class:'ni'},[A.icon('lock')]),el('div',{html:'<b>Frontend-only authentication.</b> This prototype stores demo credentials and sessions in localStorage. It is not secure and does not protect against browser inspection or modified JavaScript. A production system requires server-side authentication, hashed passwords, and server-side role authorization.'})]));
+    secCard.appendChild(sb); content.appendChild(secCard);
+  };
+
+  /* ============ date utils ============ */
+  function lastMonths(n){
+    var arr=[],d=new Date(); d.setDate(1);
+    for(var i=n-1;i>=0;i--){ var m=new Date(d.getFullYear(),d.getMonth()-i,1); arr.push({date:m,label:m.toLocaleDateString(undefined,{month:'short'})}); }
+    return arr;
+  }
+  function sameMonth(iso,date){ if(!iso)return false; var d=new Date(iso); return d.getFullYear()===date.getFullYear()&&d.getMonth()===date.getMonth(); }
+
+  /* ============ boot ============ */
+  route(baseId());
+})();
+</script>
+</body>
+</html>

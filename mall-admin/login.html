@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mall Admin Login · MallBuddy</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <div class="brand"><b>M</b> MallBuddy</div>
+    <div>
+      <h1>Your mall. Your dashboard.</h1>
+      <p>Manage your mall profile, stores, offers, events and facilities — and see it all live on your public MallBuddy page.</p>
+      <div class="feat">
+        <div><span class="fi">🏬</span> Manage your mall profile</div>
+        <div><span class="fi">🛍️</span> Add stores &amp; offers</div>
+        <div><span class="fi">📅</span> Publish events</div>
+        <div><span class="fi">⭐</span> Read customer feedback</div>
+      </div>
+    </div>
+    <div class="foot">Demo prototype · Frontend-only authentication · Not production secure</div>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="logo-sm"><b>M</b> MallBuddy</div>
+      <h2>Mall Partner Login</h2>
+      <p class="sub">Sign in to manage your assigned mall.</p>
+      <div class="msg" id="msg" role="alert"></div>
+      <form id="loginForm" novalidate autocomplete="off">
+        <div class="field">
+          <label for="id">Email or username</label>
+          <input id="id" name="id" type="text" placeholder="admin@elements.local" required>
+          <span class="err">Enter your email or username.</span>
+        </div>
+        <div class="field">
+          <label for="pw">Password</label>
+          <div class="pw-wrap">
+            <input id="pw" name="pw" type="password" placeholder="Enter password" required>
+            <button type="button" class="pw-toggle" id="pwToggle">Show</button>
+          </div>
+          <span class="err">Enter your password.</span>
+        </div>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="remember"> Remember me</label>
+          <a href="#reset" class="btn-link" id="resetLink">Forgot password?</a>
+        </div>
+        <button class="btn lg block" type="submit" id="submitBtn">Sign in</button>
+      </form>
+      <div class="demo-note">
+        <b>Demo account (prototype only):</b><br>
+        Username <code>elementsadmin</code> · Password <code>demo1234</code>
+        <div class="demo-creds">
+          <button type="button" id="fillDemo">Fill demo credentials</button>
+        </div>
+        <div style="margin-top:10px">Each mall gets its own account, created by the Super Admin. This login is demonstration-only and not secure. Do not use real passwords.</div>
+      </div>
+      <p class="small muted" style="margin-top:18px"><a href="../index.html">← Back to MallBuddy website</a> · <a href="login.html">Super Admin login</a></p>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/app.js"></script>
+<script>
+(function(){
+  var A = window.MBApp, S = window.MBStore;
+  S.init();
+  var params = new URLSearchParams(location.search);
+  var reason = params.get('reason');
+  var msg = document.getElementById('msg');
+  if (reason === 'timeout') { msg.className='msg show bad'; msg.textContent='Your session expired. Please sign in again.'; }
+  else if (reason === 'inactive') { msg.className='msg show bad'; msg.textContent='This account is inactive or its mall assignment is no longer available. Contact MallBuddy support.'; }
+  else if (reason === 'loggedout') { msg.className='msg show ok'; msg.textContent='You have been signed out.'; }
+  else if (A.getSession() && A.getSession().role === 'MALL_ADMIN') { location.replace('dashboard.html'); return; }
+
+  document.getElementById('pwToggle').onclick = function(){
+    var pw = document.getElementById('pw');
+    if (pw.type === 'password') { pw.type='text'; this.textContent='Hide'; }
+    else { pw.type='password'; this.textContent='Show'; }
+  };
+  document.getElementById('fillDemo').onclick = function(){
+    document.getElementById('id').value='elementsadmin';
+    document.getElementById('pw').value=A.DEMO_PW;
+  };
+  document.getElementById('resetLink').onclick = function(e){
+    e.preventDefault();
+    A.modal({
+      title:'Password reset (prototype)',
+      body:[A.el('p',{text:'In a production system the Super Admin would reset your credentials securely. This prototype cannot send email. Use the demo credentials shown on this page, or ask the Super Admin to reset your demo account.'})],
+      footer:[A.el('button',{class:'btn',text:'Got it',onclick:function(){this.closest('.modal-back').querySelector('.m-head button').click();}})]
+    });
+  };
+
+  var form = document.getElementById('loginForm');
+  var btn = document.getElementById('submitBtn');
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    msg.className='msg';
+    var idEl=document.getElementById('id'), pwEl=document.getElementById('pw');
+    var ok=true;
+    [idEl,pwEl].forEach(function(inp){
+      var f=inp.closest('.field'); var good=inp.value.trim()!=='';
+      f.classList.toggle('invalid',!good); if(!good)ok=false;
+    });
+    if(!ok)return;
+    btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Signing in…';
+    setTimeout(function(){
+      var res=A.authenticate('MALL_ADMIN', idEl.value.trim(), pwEl.value);
+      if(res.ok){ location.href='dashboard.html'; return; }
+      btn.disabled=false; btn.textContent='Sign in';
+      msg.className='msg show bad';
+      msg.textContent = res.reason==='inactive'
+        ? 'This account is inactive. Contact MallBuddy support.'
+        : 'Invalid credentials. Check your email/username and password.';
+    }, 550);
+  });
+})();
+</script>
+</body>
+</html>

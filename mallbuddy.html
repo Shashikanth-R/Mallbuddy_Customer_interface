@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MallBuddy | Navigate. Discover. Shop.</title><meta name="description" content="MallBuddy: AI-powered mall navigation, discovery and engagement."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><style>:root{--bg:#fff;--alt:#F7F9FC;--blue:#2563EB;--blue2:#1746C8;--navy:#10243A;--cyan:#06B6D4;--coral:#FF6B5E;--yel:#FFC857;--grn:#16A34A;--tx:#172B42;--mu:#65758B;--bd:#E5EAF1;--e:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:16px/1.65 Inter,system-ui,sans-serif;color:var(--tx);background:var(--bg);overflow-x:hidden}
+h1,h2,h3,.logo{font-family:Manrope,sans-serif;color:var(--navy);line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(2.5rem,6vw,4.8rem);font-weight:800}h2{font-size:clamp(1.9rem,3.8vw,3rem);font-weight:800}h3{font-size:1.2rem;font-weight:700}
+p{color:var(--mu)}a{color:inherit;text-decoration:none}img{max-width:100%}
+.w{max-width:1200px;margin:auto;padding:0 24px}.sec{padding:96px 0}.alt{background:var(--alt)}
+.tag{display:inline-block;font:600 .8rem Manrope;color:var(--blue2);background:#E8F0FE;padding:6px 12px;border-radius:6px;margin-bottom:18px}
+header{position:sticky;top:0;z-index:50;background:#fffffff2;border-bottom:1px solid var(--bd)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem}.logo b{width:30px;height:30px;border-radius:8px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:1rem}
+nav ul{display:flex;gap:22px;list-style:none;padding:0}nav a{font:600 .92rem Manrope;color:var(--tx);position:relative;padding:6px 0}
+nav a:after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--blue);transition:width .25s var(--e)}nav a:hover:after,nav a.on:after{width:100%}
+.nr{display:flex;align-items:center;gap:16px}.adm{font-size:.82rem;color:var(--mu)}.adm:hover{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 .95rem Manrope;padding:13px 22px;border-radius:8px;border:2px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer;transition:transform .2s var(--e),background .2s,box-shadow .2s}
+.btn:hover{background:var(--blue2);transform:translateY(-2px);box-shadow:0 8px 20px #2563eb33}.btn.o{background:#fff;color:var(--blue)}.btn.o:hover{background:#E8F0FE}.btn.w2{background:#fff;color:var(--blue2);border-color:#fff}.btn.w3{background:transparent;color:#fff;border-color:#fff}
+.btn i{font-style:normal;transition:transform .2s}.btn:hover i{transform:translateX(4px)}.btn:disabled{opacity:.6;cursor:wait}
+#bg{display:none;background:none;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:1.1rem}
+.hero{padding:72px 0 88px}.hg{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.hero p.l{font-size:1.15rem;margin:24px 0 32px;max-width:520px}.bs{display:flex;gap:12px;flex-wrap:wrap}
+.hero h1 span{display:block;overflow:hidden}.hero h1 span em{display:block;font-style:normal;animation:up .8s var(--e) both}.hero h1 span:nth-child(2) em{animation-delay:.12s}.hero h1 span:nth-child(3) em{animation-delay:.24s}
+@keyframes up{from{transform:translateY(105%)}}@keyframes fi{from{opacity:0;transform:translateY(20px)}}
+.stage{position:relative;height:520px}.pn{position:absolute;background:#fff;border:1px solid var(--bd);border-radius:14px;box-shadow:0 18px 40px #10243a14;padding:16px;animation:fi .7s var(--e) both}
+.p1{left:0;top:20px;width:62%;animation-delay:.5s}.p2{right:0;top:0;width:44%;animation-delay:.7s}.p3{right:0;bottom:30px;width:56%;animation:fi .7s .9s both,fl 6s 2s infinite ease-in-out}.p4{left:4%;bottom:0;width:40%;animation-delay:1.1s}
+@keyframes fl{50%{transform:translateY(-8px)}}
+.map{background:var(--alt);border-radius:10px;height:190px;position:relative;margin-top:10px}.map svg{width:100%;height:100%}
+.route{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}@keyframes dash{to{stroke-dashoffset:-24}}
+.pt{font:700 .78rem Manrope;color:var(--navy);display:flex;justify-content:space-between}
+.bub{font-size:.82rem;padding:8px 11px;border-radius:10px;margin-top:8px;max-width:90%}.u{background:#E8F0FE;color:var(--blue2);margin-left:auto}.a{background:var(--alt);color:var(--tx)}
+.chip{font:600 .72rem Manrope;padding:3px 8px;border-radius:5px;display:inline-block}.c1{background:#FFF3D6;color:#8a5a00}.c2{background:#DCFCE7;color:#166534}.c3{background:#FFE4E1;color:#b4382e}
+.sr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--bd);font-size:.85rem}.sr:first-of-type{border:0}.dot{width:30px;height:30px;border-radius:8px;flex:none}
+.prob{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px}.pl{border-top:2px solid var(--navy)}.pl div{padding:22px 0;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:40px 1fr;gap:14px}.pl b{font:800 1.4rem Manrope;color:var(--coral)}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px}.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:28px;transition:transform .25s var(--e),box-shadow .25s}.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #10243a14}
+.card .ic{width:44px;height:44px;border-radius:10px;margin-bottom:18px}.card ul{padding-left:18px;margin-top:12px;color:var(--mu);font-size:.92rem}
+.core{margin:36px auto 0;max-width:260px;text-align:center;background:var(--blue);color:#fff;border-radius:12px;padding:14px;font:800 1.1rem Manrope}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:32px 0}.tabs button{font:700 .9rem Manrope;padding:10px 16px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--tx);cursor:pointer;transition:.2s}.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tp{display:none;grid-template-columns:1fr 1fr;gap:48px;align-items:center;animation:fi .45s var(--e)}.tp.on{display:grid}.tp .pn{position:static;animation:none}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px;position:relative}.steps:before{content:"";position:absolute;top:22px;left:5%;height:2px;width:0;background:var(--blue);transition:width 1.4s var(--e)}.steps.in:before{width:90%}
+.st{position:relative}.st b{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--blue);color:var(--blue);display:grid;place-items:center;font:800 1rem Manrope;margin-bottom:16px;position:relative}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.two ul{list-style:none;padding:0;margin:20px 0 28px}.two li{padding:10px 0 10px 28px;position:relative;border-bottom:1px solid var(--bd)}.two li:before{content:"";position:absolute;left:0;top:19px;width:12px;height:12px;border-radius:3px;background:var(--grn)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--bd);border-left:1px solid var(--bd);margin-top:40px}.why div{padding:28px;border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.mc{overflow:hidden;padding:0}.mc .im{height:150px;background:var(--alt);display:grid;place-items:center;font:800 2.4rem Manrope;color:var(--blue);overflow:hidden}.mc .im img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--e)}.mc:hover img{transform:scale(1.06)}.mc .bd{padding:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+.cta{background:var(--blue2);color:#fff;padding:96px 0;text-align:center}.cta h2{color:#fff}.cta p{color:#dbe6ff;margin:18px auto 32px;max-width:520px}.cta .bs{justify-content:center}
+footer{padding:64px 0 28px;border-top:1px solid var(--bd)}.fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}footer h3{font-size:.95rem;margin-bottom:12px}footer li{list-style:none;margin:6px 0;font-size:.92rem;color:var(--mu)}footer ul{padding:0}footer a:hover{color:var(--blue)}.cp{margin-top:40px;padding-top:20px;border-top:1px solid var(--bd);font-size:.85rem;color:var(--mu)}
+.ph{padding:72px 0 40px}.ph p{max-width:620px;margin-top:18px;font-size:1.1rem}
+form{display:grid;gap:16px}label{font:600 .88rem Manrope;color:var(--navy);display:grid;gap:6px}input,select,textarea{font:inherit;padding:12px 14px;border:1px solid #cdd6e2;border-radius:8px;background:#fff;color:var(--tx);width:100%}input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #2563eb55;border-color:var(--blue)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.fm{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:32px;box-shadow:0 18px 40px #10243a0f}.err{color:#b4382e;font-size:.8rem;font-weight:500}.hp{position:absolute;left:-9999px}
+.msg{padding:14px;border-radius:8px;font-size:.92rem;display:none}.msg.ok{display:block;background:#DCFCE7;color:#166534}.msg.bad{display:block;background:#FFE4E1;color:#b4382e}
+.stars{display:flex;gap:6px}.stars button{font-size:1.6rem;background:none;border:0;cursor:pointer;color:#cdd6e2}.stars button.on{color:var(--yel)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s var(--e),transform .6s var(--e)}.rv.in{opacity:1;transform:none}
+@media(max-width:960px){nav ul{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;padding:16px 24px;border-bottom:1px solid var(--bd);gap:14px}nav ul.open{display:flex}#bg{display:block}.adm{display:none}
+.hg,.prob,.two,.tp{grid-template-columns:1fr}.tri,.grid3,.why{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.steps:before{display:none}.fg{grid-template-columns:1fr 1fr}.stage{height:auto;display:grid;gap:14px}.pn{position:static!important;width:auto!important}.sec{padding:64px 0}}
+@media(max-width:480px){.f2,.steps,.fg{grid-template-columns:1fr}.fm{padding:20px}.nr .btn{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+.pg{display:none}.pg.on{display:block}
+.btn{position:relative;overflow:hidden;z-index:0;border-radius:999px;padding:14px 26px;transition:color .35s,transform .25s var(--e),box-shadow .25s}.btn:has(i){padding:7px 7px 7px 26px;gap:16px}
+.btn:before{content:"";position:absolute;inset:0;background:var(--navy);transform:translateY(101%);transition:transform .45s var(--e);z-index:-1}.btn:hover:before{transform:none}.btn:hover{background:var(--blue);border-color:var(--navy)}
+.btn i{width:36px;height:36px;border-radius:50%;background:var(--yel);color:var(--navy);display:grid;place-items:center;transition:transform .4s var(--e),background .3s}.btn:hover i{transform:rotate(-45deg)}
+.btn.o{background:#fff;color:var(--navy);border-color:var(--navy)}.btn.o i{background:var(--navy);color:#fff}.btn.o:hover{background:#fff;color:#fff}.btn.o:hover i{background:var(--yel);color:var(--navy)}
+.btn.c{background:var(--coral);border-color:var(--coral);color:var(--navy)}.btn.c:hover{background:var(--coral);color:#fff}
+.btn.w2{color:var(--navy)}.btn.w2:before{background:var(--yel)}.btn.w2:hover{background:#fff;border-color:var(--yel);color:var(--navy)}.btn.w2 i{background:var(--blue);color:#fff}
+.btn.w3:before{background:#fff}.btn.w3:hover{background:transparent;border-color:#fff;color:var(--blue2)}
+.two .btn,.demo .btn{background:var(--navy);border-color:var(--navy);color:#fff}.two .btn:before,.demo .btn:before{background:#fff}.two .btn:hover,.demo .btn:hover{background:var(--navy);color:var(--navy)}
+#pb{position:fixed;top:0;left:0;height:4px;width:100%;background:var(--coral);transform-origin:0 50%;transform:scaleX(0);z-index:99}
+header{transition:transform .4s var(--e)}header.hide{transform:translateY(-100%)}.pg.on{animation:fi .5s var(--e)}
+.wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}.wd>span{display:inline-block;transform:translateY(115%);transition:transform .8s var(--e)}h2.in .wd>span{transform:none}
+.stg{opacity:0}.stg.in{opacity:1;animation:fi .7s var(--e) var(--d,0s) backwards}
+.mq{background:var(--yel);overflow:hidden;border-block:2px solid var(--navy);padding:18px 0}.mt{display:flex;width:max-content;animation:mq 30s linear infinite}.mt span{display:flex;align-items:center;gap:48px;margin-right:48px;font:800 1.7rem Manrope;color:var(--navy);white-space:nowrap}.mt span:after{content:"";width:12px;height:12px;background:var(--coral);transform:rotate(45deg)}@keyframes mq{to{transform:translateX(-50%)}}
+.stage{isolation:isolate}.stage:before{content:"";position:absolute;right:4%;top:6%;width:300px;height:300px;border-radius:50%;background:var(--yel);z-index:-1}.stage .pn{translate:0 var(--py,0px)}.dl{margin-top:22px;font:600 .95rem Manrope}.dl a{color:var(--blue2);border-bottom:2px solid var(--coral)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:40px}.si{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.25;transition:opacity .4s}.si.on{opacity:1}.si h3{font-size:clamp(1.6rem,3vw,2.4rem)}
+.vw{position:sticky;top:110px;height:420px}.vp{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transform:translateY(30px) scale(.96);transition:opacity .5s,transform .7s var(--e);pointer-events:none;background:#fff;border:1px solid var(--bd);border-radius:18px;box-shadow:0 24px 50px #10243a18;padding:22px}.vp.on{opacity:1;transform:none;pointer-events:auto}.vp .bub{font-size:.95rem}
+.st{opacity:0;transform:translateY(24px);transition:opacity .6s var(--e),transform .6s var(--e)}.steps.in .st{opacity:1;transform:none}.steps.in .st:nth-child(2){transition-delay:.4s}.steps.in .st:nth-child(3){transition-delay:.8s}.steps.in .st:nth-child(4){transition-delay:1.2s}.st b{transition:background .4s .3s,color .4s .3s}.steps.in .st b{background:var(--blue);color:#fff}
+.two>div{padding:44px;border-radius:20px}.two>div:first-child{background:var(--yel)}.two>div:last-child{background:var(--cyan)}.two p,.two li{color:var(--navy)}.two li{border-color:#10243a33}.two li:before{background:var(--navy)}
+.why div{--h:var(--coral);--t:var(--navy);min-height:170px;display:flex;align-items:flex-end;transition:background .3s}.why h3{font-size:1.7rem;transition:color .3s}.why div:hover{background:var(--h)}.why div:hover h3{color:var(--t)}
+.why div:nth-child(2){--h:var(--yel)}.why div:nth-child(3){--h:var(--cyan)}.why div:nth-child(4){--h:var(--blue);--t:#fff}.why div:nth-child(5){--h:var(--navy);--t:#fff}.why div:nth-child(6){--h:var(--grn);--t:#fff}
+.demo{background:var(--coral);padding:72px 0}.demo .w{display:grid;grid-template-columns:1.3fr .7fr;gap:32px;align-items:center}.demo h2,.demo p{color:var(--navy)}.demo p{margin-top:12px}
+@media(max-width:960px){.story{display:block}.sv{position:sticky;top:76px;z-index:5;background:var(--alt);padding-bottom:12px}.vw{position:relative;top:0;height:290px}.si{min-height:44vh}.demo .w{grid-template-columns:1fr}.stage:before{display:none}.stage .pn{translate:none}.two>div{padding:28px}}
+@media(prefers-reduced-motion:reduce){.wd>span,.stg,.st{transform:none;opacity:1}.mt{animation:none}}
+</style></head><body><header id="hd"></header><main><div class="pg on" id="pg-home">
+<section class="hero"><div class="w hg"><div><span class="tag">AI-powered mall technology platform</span><h1><span><em>Every mall has a story.</em></span><span><em>Make every visit</em></span><span><em>smarter.</em></span></h1><p class="l">Discover a smarter way to explore shopping malls. MallBuddy connects visitors, retailers and mall management through AI-powered assistance, indoor navigation and intelligent retail discovery.</p><div class="bs"><a class="btn" href="#platform">Explore the Platform <i>&rarr;</i></a><a class="btn o" href="#partner">Partner With Us</a></div><p class="dl"><a href="https://mallbuddy-ai-ajva.onrender.com/index.html" target="_blank" rel="noopener">Try the live demo at Elements Mall &#8599;</a></p></div>
+<div class="stage" aria-hidden="true"><div class="pn p1"><div class="pt"><span>Indoor route</span><span class="chip c2">Level 1</span></div><div class="map"><svg viewBox="0 0 300 190"><rect x="12" y="14" width="80" height="55" rx="4" fill="#fff" stroke="#E5EAF1"/><rect x="108" y="14" width="80" height="55" rx="4" fill="#FFF3D6"/><rect x="204" y="14" width="84" height="55" rx="4" fill="#fff" stroke="#E5EAF1"/><rect x="12" y="122" width="110" height="54" rx="4" fill="#fff" stroke="#E5EAF1"/><rect x="204" y="122" width="84" height="54" rx="4" fill="#DCFCE7"/><path class="route" d="M52 96H245V122" fill="none" stroke="#2563EB" stroke-width="3"/><circle cx="52" cy="96" r="7" fill="#2563EB"/><circle cx="245" cy="122" r="7" fill="#FF6B5E"/></svg></div></div>
+<div class="pn p2"><div class="pt"><span>Select your mall</span></div><div class="sr"><span class="dot" style="background:#E8F0FE"></span>Demo Mall</div><div class="sr"><span class="dot" style="background:#E8F0FE"></span>Your mall</div></div>
+<div class="pn p3"><div class="pt"><span>MallBuddy Assistant</span></div><div class="bub u">Where can I find shoes?</div><div class="bub a">Footwear stores are on Level 1. I can show the route.</div></div>
+<div class="pn p4"><div class="pt"><span>Offers</span></div><div class="sr"><span class="dot" style="background:var(--yel)"></span>Store offer<span class="chip c3" style="margin-left:auto">Sample</span></div></div></div></div></section>
+<div class="mq" aria-hidden="true"><div class="mt"><span>Indoor navigation</span><span>AI assistant</span><span>Store discovery</span><span>Offers</span><span>Mall information</span><span>Indoor navigation</span><span>AI assistant</span><span>Store discovery</span><span>Offers</span><span>Mall information</span></div></div><section class="sec alt"><div class="w prob"><div class="rv"><h2>Shopping malls are evolving. The visitor experience should too.</h2></div><div class="pl rv"><div><b>1</b><p><strong>Visitors struggle</strong> to discover stores and facilities.</p></div><div><b>2</b><p><strong>Mall information is fragmented</strong> across signs, sites and staff.</p></div><div><b>3</b><p><strong>Retailers need digital visibility</strong> inside the mall.</p></div><div><b>4</b><p><strong>Management needs connected engagement</strong> with visitors and tenants.</p></div></div></div></section>
+<section class="sec"><div class="w"><h2 class="rv">One platform. Three connected experiences.</h2><div class="core rv">MallBuddy</div><div class="tri rv"><div class="card"><div class="ic" style="background:var(--blue)"></div><h3>Visitors</h3><ul><li>Find stores and facilities</li><li>Ask the AI assistant</li><li>Get navigation help</li></ul></div><div class="card"><div class="ic" style="background:var(--coral)"></div><h3>Retailers</h3><ul><li>Get discovered by shoppers</li><li>Promote offers and store info</li></ul></div><div class="card"><div class="ic" style="background:var(--cyan)"></div><h3>Mall management</h3><ul><li>Connect visitors and retailers</li><li>Management insights, where implemented</li></ul></div></div></div></section>
+<section class="sec alt" id="platform"><div class="w"><h2>What the platform does</h2><div class="story"><div class="sl"><div class="si on" data-k="0"><h3>AI-powered assistance</h3><p style="margin-top:10px">Visitors ask questions in plain language and get relevant mall information.</p></div><div class="si" data-k="1"><h3>Indoor mall navigation</h3><p style="margin-top:10px">Help visitors find stores and destinations inside the mall.</p></div><div class="si" data-k="2"><h3>Store discovery</h3><p style="margin-top:10px">Help shoppers explore stores, brands and mall facilities.</p></div><div class="si" data-k="3"><h3>Offers and promotions</h3><p style="margin-top:10px">Make relevant store offers and promotions easier to discover.</p></div><div class="si" data-k="4"><h3>Digital mall information</h3><p style="margin-top:10px">Bring important mall information into one connected experience.</p></div><div class="si" data-k="5"><h3>Management insights</h3><p style="margin-top:10px">Management features live in the admin area. What is available depends on the current implementation.</p></div></div><div class="sv"><div class="vw"><div class="vp on" style="border-top:8px solid var(--blue)"><div class="pt"><span>MallBuddy Assistant</span><span class="chip c1">Sample</span></div><div class="bub u">Is there a food court?</div><div class="bub a">Yes. I can show you how to get there.</div><div class="bub u">Show me the route</div><div class="bub a">Starting navigation now.</div></div><div class="vp" style="border-top:8px solid var(--coral)"><div class="pt"><span>Route</span><span class="chip c1">Sample</span></div><div class="map" style="height:auto;flex:1"><svg viewBox="0 0 300 190"><rect x="10" y="10" width="90" height="60" rx="4" fill="#fff" stroke="#E5EAF1"/><rect x="200" y="120" width="90" height="60" rx="4" fill="#FFF3D6"/><path class="route" d="M30 150H150V40H260" fill="none" stroke="#2563EB" stroke-width="3"/><circle cx="30" cy="150" r="7" fill="#2563EB"/><circle cx="260" cy="40" r="7" fill="#FF6B5E"/></svg></div></div><div class="vp" style="border-top:8px solid var(--cyan)"><div class="pt"><span>Find a store</span><span class="chip c1">Sample</span></div><div class="sr"><span class="dot" style="background:var(--cyan)"></span>Store name<span class="chip c2" style="margin-left:auto">Level 1</span></div><div class="sr"><span class="dot" style="background:var(--coral)"></span>Store name<span class="chip c2" style="margin-left:auto">Level 2</span></div><div class="sr"><span class="dot" style="background:var(--yel)"></span>Facility<span class="chip c2" style="margin-left:auto">Level 1</span></div></div><div class="vp" style="border-top:8px solid var(--yel)"><div class="pt"><span>Offers</span><span class="chip c1">Sample</span></div><div class="sr"><span class="dot" style="background:var(--yel)"></span>Sample offer<span class="chip c3" style="margin-left:auto">Offer</span></div><div class="sr"><span class="dot" style="background:var(--coral)"></span>Sample offer<span class="chip c3" style="margin-left:auto">Offer</span></div></div><div class="vp" style="border-top:8px solid var(--grn)"><div class="pt"><span>Mall information</span><span class="chip c1">Sample</span></div><div class="sr"><span class="dot" style="background:var(--grn)"></span>Mall details</div><div class="sr"><span class="dot" style="background:var(--blue)"></span>Directory</div><div class="sr"><span class="dot" style="background:var(--cyan)"></span>Facilities</div></div><div class="vp" style="border-top:8px solid var(--navy)"><div class="pt"><span>Admin area</span></div><div class="sr"><span class="dot" style="background:var(--navy)"></span>Protected login<a class="chip c1" style="margin-left:auto" href="admin/login.html">Admin Login</a></div></div></div></div></div></div></section>
+<section class="sec"><div class="w"><h2 class="rv">How MallBuddy works</h2><div class="steps"><div class="st"><b>1</b><h3>Select your mall</h3></div><div class="st"><b>2</b><h3>Discover stores</h3></div><div class="st"><b>3</b><h3>Ask the AI assistant</h3></div><div class="st"><b>4</b><h3>Navigate and explore</h3></div></div></div></section>
+<section class="sec alt"><div class="w two"><div class="rv"><h2>Give every store a better chance to be discovered.</h2><ul><li>Be found by shoppers searching the mall</li><li>Share store details and offers</li></ul><a class="btn" href="#retail">Become a MallBuddy Retail Partner <i>&rarr;</i></a></div><div class="rv"><h2>Turn your mall into a connected digital destination.</h2><ul><li>Connect visitors and retailers</li><li>Improve discovery inside the mall</li></ul><a class="btn" href="#owners">Partner With MallBuddy <i>&rarr;</i></a></div></div></section>
+<section class="sec"><div class="w"><h2 class="rv">Why MallBuddy?</h2><div class="why rv"><div><h3>Visitor-first</h3></div><div><h3>AI-powered assistance</h3></div><div><h3>Indoor navigation</h3></div><div><h3>Connected retail discovery</h3></div><div><h3>Digital engagement</h3></div><div><h3>Built for mall ecosystems</h3></div></div><p class="rv" style="margin-top:32px">See the experience: <a href="#explore" style="color:var(--blue);font-weight:600">Explore Malls &rarr;</a></p></div></section>
+<section class="demo"><div class="w"><div><h2>See it live at Elements Mall.</h2><p>Try the real MallBuddy assistant on our demonstration mall.</p></div><div><a class="btn" href="https://mallbuddy-ai-ajva.onrender.com/index.html" target="_blank" rel="noopener">Open the live demo <i>&#8599;</i></a></div></div></section><section class="cta"><div class="w rv"><h2>Let&rsquo;s Build the Future of Smarter Malls.</h2><p>Bring your mall, retailers and visitors into one connected digital experience.</p><div class="bs"><a class="btn w2" href="#partner">Partner With Us <i>&rarr;</i></a><a class="btn w3" href="#contact">Contact MallBuddy</a></div></div></section>
+</div>
+<div class="pg" id="pg-explore">
+<section class="ph w"><h1 style="font-size:clamp(2.2rem,5vw,3.6rem)">Explore Malls</h1><p>Malls available in MallBuddy. Demonstration experiences are labelled and are not commercial partners.</p></section><section class="w" style="padding-bottom:96px"><label style="max-width:360px">Search malls<input id="q" type="search" placeholder="Mall or city"></label><div class="grid3" id="malls"><p>Loading malls…</p></div></section>
+</div>
+<div class="pg" id="pg-about">
+<section class="ph w"><h1 style="font-size:clamp(2.2rem,5vw,3.6rem)">Making malls easier to navigate</h1><p>MallBuddy is an AI-enabled platform for indoor navigation, retail discovery and digital mall engagement.</p></section><section class="w two" style="padding-bottom:96px"><div><h2>The problem</h2><p style="margin-top:12px">Visitors struggle to find stores, information is fragmented, and retailers and management lack a connected digital channel.</p></div><div><h2>Our approach</h2><p style="margin-top:12px">One platform connecting visitors, retailers and mall management, with an AI assistant at the centre. Our vision is a more connected mall experience for everyone.</p></div></section><section class="cta"><div class="w rv"><h2>Let&rsquo;s Build the Future of Smarter Malls.</h2><p>Bring your mall, retailers and visitors into one connected digital experience.</p><div class="bs"><a class="btn w2" href="#partner">Partner With Us <i>&rarr;</i></a><a class="btn w3" href="#contact">Contact MallBuddy</a></div></div></section>
+</div>
+<div class="pg" id="pg-partner">
+<section class="ph w"><h1 style="font-size:clamp(2.2rem,5vw,3.6rem)">Partner with MallBuddy</h1><p>Transform your mall into a smart destination.</p></section><section class="w grid3" style="margin:0 auto 48px"><div class="card" id="owners"><h3>Mall owners and management</h3><p>Connect visitors and retailers; explore engagement and management insights.</p></div><div class="card" id="retail"><h3>Retailers and brands</h3><p>Help shoppers discover your stores and offers.</p></div><div class="card"><h3>Simple onboarding</h3><p>We handle deployment. You provide the mall data.</p></div></section>
+<section class="w" style="max-width:760px;padding-bottom:96px"><div class="fm"><h2 style="font-size:1.8rem;margin-bottom:20px">Partnership enquiry</h2><form data-form="Partnership enquiry" novalidate><div class="hp"><input name="website" tabindex="-1" autocomplete="off"></div><div class="f2"><label>Full name<input name="name" required></label><label>Work email<input name="email" type="email" required></label></div><div class="f2"><label>Company / Mall name<input name="company" required></label><label>Designation<input name="designation"></label></div><div class="f2"><label>Partnership type<select name="type" required><option value="">Select</option><option>Mall Owner / Management</option><option>Retailer / Store Owner</option><option>Brand Partnership</option><option>Other</option></select></label><label>Phone (optional)<input name="phone" type="tel"></label></div><label>Message<textarea name="message" rows="4" required></textarea></label><button class="btn" type="submit">Send enquiry</button><div class="msg" role="status"></div></form></div></section>
+</div>
+<div class="pg" id="pg-contact">
+<section class="ph w"><h1 style="font-size:clamp(2.2rem,5vw,3.6rem)">Contact and feedback</h1><p>Email <a href="mailto:kanthrshashi@gmail.com" style="color:var(--blue)">kanthrshashi@gmail.com</a> or use a form below.</p></section><section class="w grid3" style="padding-bottom:96px;margin:0 auto;align-items:start"><div class="fm"><h2 style="font-size:1.6rem;margin-bottom:20px">Contact us</h2><form data-form="Contact" novalidate><div class="hp"><input name="website" tabindex="-1" autocomplete="off"></div><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Subject<input name="subject" required></label><label>Message<textarea name="message" rows="4" required></textarea></label><button class="btn" type="submit">Send message</button><div class="msg" role="status"></div></form></div>
+<div class="fm" id="feedback"><h2 style="font-size:1.6rem;margin-bottom:20px">Feedback</h2><form data-form="Feedback" novalidate><div class="hp"><input name="website" tabindex="-1" autocomplete="off"></div><div class="f2"><label>Name (optional)<input name="name"></label><label>Email (optional)<input name="email" type="email"></label></div><label>Category<select name="category" required><option value="">Select</option><option>Website Experience</option><option>Navigation</option><option>AI Assistant</option><option>Store Discovery</option><option>Mall Information</option><option>General Feedback</option></select></label><div><label>Rating</label><div class="stars" role="group" aria-label="Rating"><button type="button" aria-label="1 star">★</button><button type="button" aria-label="2 stars">★</button><button type="button" aria-label="3 stars">★</button><button type="button" aria-label="4 stars">★</button><button type="button" aria-label="5 stars">★</button></div><input type="hidden" name="rating"></div><label>Feedback<textarea name="message" rows="3" required></textarea></label><label>Suggestions for improvement<textarea name="suggestions" rows="2"></textarea></label><button class="btn" type="submit">Send feedback</button><div class="msg" role="status"></div></form></div></section>
+</div>
+</main><footer id="ft"></footer><script>window.MB={
+ EMAIL:"kanthrshashi@gmail.com",
+ // Create a free form at formspree.io targeting kanthrshashi@gmail.com, paste its URL here e.g. https://formspree.io/f/xxxxxxx
+ FORM_ENDPOINT:"",
+ // Your deployed Flask API base (no trailing slash). Expects GET {API_BASE}/malls -> [{id,name,city,image,description}]
+ API_BASE:"",
+ // Where a mall's existing chat experience lives; mall id is appended as ?mall=ID
+ MALL_URL:"https://mallbuddy-ai-ajva.onrender.com/index.html"
+};
+</script><script>(function(){
+const L=[['#home','Home'],['#platform','Platform'],['#explore','Explore Malls'],['#retail','For Retailers'],['#owners','For Mall Owners'],['#about','About'],['#contact','Contact']];
+document.getElementById('hd').innerHTML=`<div class="w nav"><a class="logo" href="#home"><b>M</b>MallBuddy</a><nav aria-label="Main"><ul id="mn">${L.map(l=>`<li><a href="${l[0]}" class="">${l[1]}</a></li>`).join('')}</ul></nav><div class="nr"><a class="adm" href="admin/login.html">Admin Login</a><a class="btn c" href="#partner">Partner With Us</a><button id="bg" aria-label="Menu">☰</button></div></div>`;
+document.getElementById('bg').onclick=()=>document.getElementById('mn').classList.toggle('open');
+document.getElementById('ft').innerHTML=`<div class="w"><div class="fg"><div><a class="logo" href="#home"><b>M</b>MallBuddy</a><p style="margin-top:14px;max-width:300px">Navigate. Discover. Shop. One intelligent platform connecting mall visitors, retailers and mall management.</p></div><div><h3>Platform</h3><ul><li><a href="#platform">Capabilities</a></li><li><a href="#explore">Explore Malls</a></li><li><a href="#about">About</a></li></ul></div><div><h3>Partners</h3><ul><li><a href="#retail">For Retailers</a></li><li><a href="#owners">For Mall Owners</a></li><li><a href="#partner">Partner With Us</a></li></ul></div><div><h3>Contact</h3><ul><li><a href="mailto:${MB.EMAIL}">${MB.EMAIL}</a></li><li><a href="#contact">Contact</a></li><li><a href="#feedback">Feedback</a></li><li><a href="admin/login.html">Admin Login</a></li></ul></div></div><div class="cp">© 2026 MallBuddy. All rights reserved.</div></div>`;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv,.steps').forEach(el=>io.observe(el));
+document.querySelectorAll('[role=tablist]').forEach(tl=>{const bs=[...tl.querySelectorAll('button')];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))})});
+document.querySelectorAll('.stars').forEach(s=>{const h=s.nextElementSibling;[...s.children].forEach((b,i)=>b.onclick=()=>{h.value=i+1;[...s.children].forEach((x,j)=>x.classList.toggle('on',j<=i))})});
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+document.querySelectorAll('form[data-form]').forEach(f=>{const m=f.querySelector('.msg'),btn=f.querySelector('button[type=submit]');let busy=false;
+f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;m.className='msg';
+if(f.querySelector('.hp input').value)return;
+let ok=true;f.querySelectorAll('input,select,textarea').forEach(i=>{let er='';const v=i.value.trim();if(i.required&&!v)er='Required field.';else if(i.type==='email'&&v&&!EM.test(v))er='Enter a valid email address.';
+let x=i.parentNode.querySelector('.err');if(!x&&er)x=i.parentNode.appendChild(Object.assign(document.createElement('span'),{className:'err'}));if(x)x.textContent=er;if(er)ok=false});
+if(!ok)return;
+if(!MB.FORM_ENDPOINT){try{if(window.MBStore){MBStore.init();var fd=new FormData(f),kind=f.dataset.form;
+ if(kind==='Partnership enquiry'){MBStore.insert('partnerships',{mallName:fd.get('company')||'',contactPerson:fd.get('name')||'',email:fd.get('email')||'',phone:fd.get('phone')||'',location:'',website:'',message:fd.get('message')||'',status:'new',internalNotes:'',submittedAt:MBStore.now()});MBStore.log('Partnership enquiry submitted','PUBLIC',null,(fd.get('company')||'New')+' enquiry saved locally.');}
+ else if(kind==='Contact'){MBStore.insert('enquiries',{name:fd.get('name')||'',email:fd.get('email')||'',phone:'',subject:fd.get('subject')||'',message:fd.get('message')||'',status:'new',submittedAt:MBStore.now()});MBStore.log('Contact enquiry submitted','PUBLIC',null,(fd.get('name')||'Visitor')+' message saved locally.');}
+ else if(kind==='Feedback'){MBStore.insert('feedback',{mallId:null,name:fd.get('name')||'',email:fd.get('email')||'',category:fd.get('category')||'',rating:+(fd.get('rating')||0),message:fd.get('message')||'',suggestions:fd.get('suggestions')||'',status:'new',internalNotes:'',submittedAt:MBStore.now()});MBStore.log('Feedback submitted','PUBLIC',null,'New feedback saved locally.');}
+ f.reset();m.className='msg ok';m.textContent='Saved as a local demo submission in this browser. No email was sent. A production system would deliver this to MallBuddy.';return;
+}}catch(e){}
+ m.className='msg bad';m.innerHTML=`Form delivery isn't configured yet, so nothing was sent. Email us directly at <a href="mailto:${MB.EMAIL}"><u>${MB.EMAIL}</u></a>.`;return}
+busy=true;btn.disabled=true;const t=btn.textContent;btn.textContent='Sending…';
+try{const d=new FormData(f);d.append('_subject','MallBuddy: '+f.dataset.form);const r=await fetch(MB.FORM_ENDPOINT,{method:'POST',body:d,headers:{Accept:'application/json'}});
+if(!r.ok)throw 0;f.reset();m.className='msg ok';m.textContent='Thank you. Your message was sent and we will reply by email.'}
+catch(_){m.className='msg bad';m.textContent='We could not send your message. Try again or email '+MB.EMAIL+'.'}
+busy=false;btn.disabled=false;btn.textContent=t})});
+const g=document.getElementById('malls');if(g){const demo=[{id:'elements',name:'Elements Mall',city:'Demonstration',description:'A demo mall for trying the live MallBuddy assistant. Not a contracted partner.',demo:1,url:'https://mallbuddy-ai-ajva.onrender.com/index.html'}];
+const draw=(a,d)=>{g.innerHTML=a.map(m=>`<article class="card mc stg in"><div class="im">${m.image?`<img src="${m.image}" alt="${m.name}" loading="lazy">`:m.name[0]}</div><div class="bd"><span class="chip ${m.demo||d?'c1':'c2'}">${m.demo||d?'Demonstration':'Available'}</span><h3 style="margin:10px 0 4px">${m.name}</h3><p style="font-size:.9rem">${m.city||''}</p><p style="font-size:.9rem;margin:8px 0 16px">${m.description||''}</p><a class="btn o" href="${m.url||MB.MALL_URL+'?mall='+encodeURIComponent(m.id)}" ${m.url?'target="_blank" rel="noopener"':''}>Explore Mall <i>→</i></a></div></article>`).join('')+`<article class="card"><h3>Bring MallBuddy to your mall</h3><p style="margin:10px 0 18px">Want your mall listed here?</p><a class="btn" href="#partner">Partner With Us <i>→</i></a></article>`;const q=document.getElementById('q');q.oninput=()=>g.querySelectorAll('.mc').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none')};
+if(MB.API_BASE)fetch(MB.API_BASE+'/malls').then(r=>r.json()).then(a=>draw(Array.isArray(a)?a:a.malls||[],0)).catch(()=>draw(demo,1));else draw(demo,1)}
+})();
+</script><script src="assets/js/store.js"></script><script src="assets/js/app.js"></script><script>(function(){
+ if(!window.MBStore)return;MBStore.init();
+ var preview=null,website=MBStore.website();
+ try{preview=JSON.parse(sessionStorage.getItem('mallbuddy.contentPreview')||'null');}catch(e){}
+ var content=preview||website;
+ function text(selector,value){var node=document.querySelector(selector);if(node&&value!=null)node.textContent=value;}
+ function imageSource(value){return /^(data:image\/(png|jpeg|webp|gif);base64,|https?:\/\/)/i.test(value||'');}
+ function applyWebsite(w){
+  if(w.hero){
+   text('.hero h1',w.hero.heading);text('.hero p.l',w.hero.description);
+   var cta=document.querySelector('.hero .bs a.btn');
+   if(cta&&w.hero.ctaText){var arrow=cta.querySelector('i');cta.textContent=w.hero.ctaText+' ';if(arrow)cta.appendChild(arrow);}
+   if(cta&&w.hero.ctaLink)cta.setAttribute('href',w.hero.ctaLink);
+   var stage=document.querySelector('.hero .stage');
+   if(stage&&w.hero.image&&imageSource(w.hero.image)){
+    var image=stage.querySelector('.hero-editor-image');
+    if(!image){image=document.createElement('img');image.className='hero-editor-image';image.alt='';image.setAttribute('aria-hidden','true');image.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;pointer-events:none;z-index:0;border-radius:14px';stage.insertBefore(image,stage.firstChild);}
+    image.src=w.hero.image;
+   }
+  }
+  if(w.about){
+   text('#pg-about .ph h1',w.about.heading);text('#pg-about .ph p',w.about.body);
+   var aboutBlocks=document.querySelectorAll('#pg-about .two>div');
+   if(aboutBlocks[0]){text('#pg-about .two>div:first-child h2','Our mission');text('#pg-about .two>div:first-child p',w.about.mission);}
+   if(aboutBlocks[1]){text('#pg-about .two>div:last-child h2','Our vision');text('#pg-about .two>div:last-child p',w.about.vision);}
+  }
+  if(w.explore){text('#pg-explore .ph h1',w.explore.heading);text('#pg-explore .ph p',w.explore.description);}
+  if(w.partnership){
+   text('#pg-partner .ph h1',w.partnership.heading);
+   var partnerLink=document.querySelector('#pg-partner .fm .btn[type=submit]');
+   if(partnerLink&&w.partnership.cta)partnerLink.textContent=w.partnership.cta;
+   var cards=document.querySelectorAll('#pg-partner .w.grid3 .card');
+   (w.partnership.benefits||[]).forEach(function(benefit,index){if(cards[index])text('#pg-partner .w.grid3 .card:nth-child('+(index+1)+') h3',benefit);});
+  }
+  if(w.footer){
+   text('#ft .fg>div:first-child p',w.footer.description);
+   var emailLink=document.querySelector('#ft a[href^="mailto:"]');
+   if(emailLink&&w.footer.email){emailLink.href='mailto:'+w.footer.email;emailLink.textContent=w.footer.email;}
+   if(w.footer.phone){
+    var contactList=document.querySelector('#ft .fg>div:last-child ul');
+    if(contactList){var phone=contactList.querySelector('[data-mb-phone]');if(!phone){var li=document.createElement('li');phone=document.createElement('a');phone.setAttribute('data-mb-phone','');li.appendChild(phone);contactList.insertBefore(li,contactList.children[1]||null);}phone.href='tel:'+w.footer.phone;phone.textContent=w.footer.phone;}
+   }
+  }
+  if(Array.isArray(w.sections)){
+   var targets={
+    hero:[document.querySelector('#pg-home .hero')],
+    platform:[document.querySelector('#pg-home #platform')],
+    explore:[document.querySelector('#pg-explore')],
+    how:[document.querySelector('#pg-home .steps')&&document.querySelector('#pg-home .steps').closest('section')],
+    why:[document.querySelector('#pg-home .why')&&document.querySelector('#pg-home .why').closest('section')],
+    cta:Array.prototype.slice.call(document.querySelectorAll('#pg-home section.cta'))
+   };
+   w.sections.forEach(function(section){(targets[section.id]||[]).forEach(function(node){if(node)node.style.display=section.enabled?'':'none';});});
+   var home=document.getElementById('pg-home');
+   if(home){
+    var ordered=[];
+    w.sections.forEach(function(section){(targets[section.id]||[]).forEach(function(node){if(node&&node.parentNode===home)ordered.push(node);});});
+    var children=Array.prototype.slice.call(home.children);
+    var targetSlots=children.filter(function(node){return ordered.indexOf(node)>-1;});
+    var fragment=document.createDocumentFragment(),nextTarget=0;
+    children.forEach(function(node){fragment.appendChild(targetSlots.indexOf(node)>-1?ordered[nextTarget++]:node);});
+    home.appendChild(fragment);
+   }
+  }
+ }
+ applyWebsite(content);
+ if(preview){
+  var bar=document.createElement('div');bar.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#10243a;color:#fff;padding:8px 16px;text-align:center;font-size:.82rem;z-index:999';bar.textContent='Preview mode — showing draft content. This browser has not published it.';document.body.appendChild(bar);
+ }
+ // Explore Malls uses only locally published malls in this browser.
+ var g=document.getElementById('malls');
+ if(g){
+  var render=()=>{
+   var pubs=(MBStore.publishedMalls?MBStore.publishedMalls():[]).filter(function(m){return !m.isDemo;});
+  if(!pubs.length)return;
+  var featuredOrder=content.featuredMallIds||[];
+  pubs.sort(function(a,b){var ai=featuredOrder.indexOf(a.id),bi=featuredOrder.indexOf(b.id);if(ai<0)ai=Number.MAX_SAFE_INTEGER;if(bi<0)bi=Number.MAX_SAFE_INTEGER;return ai-bi;});
+   while(g.firstChild)g.removeChild(g.firstChild);
+   pubs.forEach(function(m){
+    var card=document.createElement('article');card.className='card mc stg in';
+    var imageBox=document.createElement('div');imageBox.className='im';
+    var image=m.coverImage||m.logo;
+    if(image&&imageSource(image)){var img=document.createElement('img');img.src=image;img.alt=m.name||'Mall';img.loading='lazy';imageBox.appendChild(img);}
+    else imageBox.textContent=(m.name||'M').slice(0,1);
+    var body=document.createElement('div');body.className='bd';
+    var badge=document.createElement('span');badge.className='chip c2';badge.textContent=m.partnershipStatus==='active'?'Partner':'Available';
+    var name=document.createElement('h3');name.style.margin='10px 0 4px';name.textContent=m.name||'Mall';
+    var city=document.createElement('p');city.style.fontSize='.9rem';city.textContent=m.city||'';
+    var description=document.createElement('p');description.style.cssText='font-size:.9rem;margin:8px 0 16px';description.textContent=m.description||'';
+    var link=document.createElement('a');link.className='btn o';link.href='mall/mall-profile.html#/mall/'+encodeURIComponent(m.slug||'');link.textContent='Explore Mall ';
+    var arrow=document.createElement('i');arrow.textContent='→';link.appendChild(arrow);
+    body.appendChild(badge);body.appendChild(name);body.appendChild(city);body.appendChild(description);body.appendChild(link);
+    card.appendChild(imageBox);card.appendChild(body);g.appendChild(card);
+   });
+   var partner=document.createElement('article');partner.className='card';
+   var partnerTitle=document.createElement('h3');partnerTitle.textContent='Bring MallBuddy to your mall';
+   var partnerText=document.createElement('p');partnerText.style.margin='10px 0 18px';partnerText.textContent='Want your mall listed here?';
+   var partnerLink=document.createElement('a');partnerLink.className='btn';partnerLink.href='#partner';partnerLink.textContent='Partner With Us →';
+   partner.appendChild(partnerTitle);partner.appendChild(partnerText);partner.appendChild(partnerLink);g.appendChild(partner);
+   var qi=document.getElementById('q');if(qi)qi.oninput=function(){var v=qi.value.toLowerCase();Array.prototype.forEach.call(g.querySelectorAll('.mc'),function(card){card.style.display=card.textContent.toLowerCase().indexOf(v)>-1?'':'none';});};
+  };
+  render();
+ }
+})();
+</script><script>(function(){const M={home:'home',platform:'home',explore:'explore',about:'about',partner:'partner',retail:'partner',owners:'partner',contact:'contact',feedback:'contact'};
+function route(){const h=location.hash.slice(1)||'home',p=M[h]||'home';document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id==='pg-'+p));
+document.querySelectorAll('#mn a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));document.getElementById('mn').classList.remove('open');
+const t=document.getElementById(h);if(t&&!t.classList.contains('pg'))t.scrollIntoView();else scrollTo(0,0)}
+addEventListener('hashchange',route);route()})();</script><script>(function(){const q=s=>[...document.querySelectorAll(s)],rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pb=document.createElement('div');pb.id='pb';document.body.prepend(pb);const hd=document.getElementById('hd'),sp=[.05,.09,.03,.07];let ly=0,tk=0;
+function sc(){const y=scrollY,h=document.documentElement.scrollHeight-innerHeight;pb.style.transform='scaleX('+(h>0?y/h:0)+')';hd.classList.toggle('hide',y>ly&&y>200&&!document.getElementById('mn').classList.contains('open'));ly=y;
+if(!rm&&innerWidth>960)q('.stage .pn').forEach((p,i)=>p.style.setProperty('--py',(-y*sp[i])+'px'));tk=0}
+addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(sc)}},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+q('h2').forEach(h=>{h.classList.remove('rv');h.innerHTML=h.textContent.split(' ').map((w,i)=>'<span class="wd"><span style="transition-delay:'+i*55+'ms">'+w+'</span></span>').join(' ');io.observe(h)});
+q('.tri>.card,.why>div,.pl>div').forEach((e,i)=>{e.classList.add('stg');e.style.setProperty('--d',(i%6)*90+'ms');io.observe(e)});
+const si=q('.si'),vp=q('.vp');const i3=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const k=+e.target.dataset.k;si.forEach((s,i)=>s.classList.toggle('on',i===k));vp.forEach((v,i)=>v.classList.toggle('on',i===k))}}),{rootMargin:'-45% 0px -45% 0px'});si.forEach(s=>i3.observe(s));})();</script></body></html>
