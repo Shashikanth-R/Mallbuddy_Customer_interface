@@ -13,32 +13,6 @@ profiles, and edit the public website — all without touching source code.
 
 ---
 
-## 1. Project folder structure
-
-```text
-mallbuddy_new_interface/
-├── index.html                 # redirects to the public website
-├── mallbuddy.html             # existing public website (preserved + wired to data layer)
-├── logo1mallbuddy.png         # MallBuddy brand logo used throughout the site
-├── login.html                 # choose the Super Admin or Mall Admin sign-in
-├── admin/
-│   ├── login.html             # Super Admin login
-│   └── dashboard.html         # Super Admin dashboard (all modules, hash-routed)
-├── mall-admin/
-│   ├── login.html             # Mall Partner login
-│   └── dashboard.html         # Mall Admin dashboard (scoped to assigned mall)
-├── mall/
-│   └── mall-profile.html      # dynamic public mall profile (by slug)
-├── assets/
-│   ├── css/admin.css          # shared design system
-│   └── js/
-│       ├── store.js           # data layer (localStorage, CRUD, seed, import/export)
-│       └── app.js             # auth/session, RBAC, router, UI helpers, charts
-├── data/
-│   └── sample-data.json       # reference data model + importable sample
-└── .gitignore                 # excludes unreferenced legacy/local tooling files
-```
-
 The existing `mallbuddy.html` design, navigation, animations and forms are preserved.
 The separate legacy `js` script is unused by this system and excluded from this repository
 because it contains a hard-coded demo-auth hash. `admin.html` is not part of this system.
